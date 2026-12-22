@@ -55,79 +55,6 @@ public class VisualServiceImpl implements VisualService {
     ConfigurationHelper configurationHelper;
 
     @Override
-    public Map loadHdfs(Map params) throws JSchException, IOException {
-
-        Map returnMap = new HashMap();
-
-        String filename = RandomStringUtils.randomAlphanumeric(10);
-        Process process = Runtime.getRuntime().exec("/bin/sh");
-
-        Expect expect = new ExpectBuilder()
-                .withInputs(process.getInputStream())
-                .withOutput(process.getOutputStream())
-                .withExceptionOnFailure()
-                .build();
-
-        try {
-            expect.sendLine("Rscript /appl/Rscript/loadHdfsData.R " + params.get("datafile").toString() + " " + filename);
-
-            String result[] = expect.expect(regexp("\\{success.+\\}$")).getInput().split("\n");
-
-            returnMap.put("success", true);
-            returnMap.put("filename", filename);
-            returnMap.put("rData", result[result.length - 1]);
-            logger.info(result[result.length - 1]);
-        } catch (Exception e) {
-            throw new ServiceException(e);
-        } finally {
-            expect.close();
-        }
-
-        return returnMap;
-    }
-
-    @Override
-    public Map listVariablesHdfs(Map params) throws JSchException, IOException {
-        Map returnMap = new HashMap();
-        String rDataTemp = configurationHelper.get("visual.rdata.tmp");
-        String scriptPath = servletContext.getRealPath("/WEB-INF") + "/classes/rscript";
-        Process process = Runtime.getRuntime().exec("/bin/sh");
-
-        Expect expect = new ExpectBuilder()
-                .withInputs(process.getInputStream())
-                .withOutput(process.getOutputStream())
-                .withExceptionOnFailure()
-                .build();
-
-        try {
-            //expect.expect(contains("$"));
-            String filename = RandomStringUtils.randomAlphanumeric(10);
-            String cmd = MessageFormatter.arrayFormat("Rscript {}/listVariablesHdfs.R {} {} {} {}", new String[]{
-                    scriptPath,
-                    rDataTemp,
-                    params.get("dataFile").toString(),
-                    filename,
-                    params.get("header").toString()
-            }).getMessage();
-
-            logger.info(cmd);
-            expect.sendLine(cmd);
-
-            String result[] = expect.expect(regexp("\\{success.+\\}$")).getInput().split("\n");
-
-            returnMap.put("success", true);
-            returnMap.put("listVariables", result[result.length - 1]);
-            logger.info(result[result.length - 1]);
-        } catch (Exception e) {
-            throw new ServiceException(e);
-        } finally {
-            expect.close();
-        }
-
-        return returnMap;
-    }
-
-    @Override
     public Map listVariablesLocal(Map params) throws JSchException, IOException {
         Map returnMap = new HashMap();
         String rDataTemp = configurationHelper.get("visual.rdata.tmp");
@@ -263,15 +190,8 @@ public class VisualServiceImpl implements VisualService {
                 .build();
 
         String scriptPath = servletContext.getRealPath("/WEB-INF") + "/classes/rscript";
-        String rScriptFile;
-        String dataFile;
-        if (params.get("location").toString().equals("local")) {
-            rScriptFile = "loadLocalData";
-            dataFile = rDataTemp + "/" + params.get("dataFile").toString();
-        } else {
-            rScriptFile = "loadHdfsData";
-            dataFile = params.get("dataFile").toString();
-        }
+        String rScriptFile = "loadLocalData";
+        String dataFile = rDataTemp + "/" + params.get("dataFile").toString();
 
         String cmd = MessageFormatter.arrayFormat("Rscript {}/{}.R {} '{}'", new String[]{
                 scriptPath,

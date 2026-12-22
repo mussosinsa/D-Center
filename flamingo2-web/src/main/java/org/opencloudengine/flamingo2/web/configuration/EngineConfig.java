@@ -25,33 +25,16 @@ public class EngineConfig implements Serializable {
     public String id;
     public String name;
 
-    public String hsAddress;
-    public int hsPort;
 
-    public String rmAddress;
-    public int rmPort;
 
     public String wapAddress;
     public int wapPort;
 
-    public String nnAddress;
-    public int nnPort;
 
-    public String rmAgentAddress;
-    public int rmAgentPort;
 
-    public String nnAgentAddress;
-    public int nnAgentPort;
 
-    public String hiveServerUrl;
-    public String hiveServerUsername;
 
-    public String hiveMetastoreAddress;
-    public int hiveMetastorePort;
-    public boolean hiveLegacy;
 
-    public String pigHome;
-    public String pigTemp;
 
     public String hawqJdbcType;
     public String hawqGreenplumConnectionUrl;
@@ -69,10 +52,6 @@ public class EngineConfig implements Serializable {
 
     public Map<String, Integer> zookeeperAgents;
 
-    public String getHistoryServerUrl() {
-        return hsAddress + ":" + hsPort;
-    }
-
     public String getWebApplicationServerUrl() {
         return wapAddress + ":" + wapPort;
     }
@@ -83,126 +62,6 @@ public class EngineConfig implements Serializable {
 
     public void setName(String name) {
         this.name = name;
-    }
-
-    public String getHsAddress() {
-        return hsAddress;
-    }
-
-    public void setHsAddress(String hsAddress) {
-        this.hsAddress = hsAddress;
-    }
-
-    public int getHsPort() {
-        return hsPort;
-    }
-
-    public void setHsPort(int hsPort) {
-        this.hsPort = hsPort;
-    }
-
-    public String getRmAddress() {
-        return rmAddress;
-    }
-
-    public void setRmAddress(String rmAddress) {
-        this.rmAddress = rmAddress;
-    }
-
-    public int getRmPort() {
-        return rmPort;
-    }
-
-    public void setRmPort(int rmPort) {
-        this.rmPort = rmPort;
-    }
-
-    public String getNnAddress() {
-        return nnAddress;
-    }
-
-    public void setNnAddress(String nnAddress) {
-        this.nnAddress = nnAddress;
-    }
-
-    public int getNnPort() {
-        return nnPort;
-    }
-
-    public void setNnPort(int nnPort) {
-        this.nnPort = nnPort;
-    }
-
-    public String getRmAgentAddress() {
-        return rmAgentAddress;
-    }
-
-    public void setRmAgentAddress(String rmAgentAddress) {
-        this.rmAgentAddress = rmAgentAddress;
-    }
-
-    public int getRmAgentPort() {
-        return rmAgentPort;
-    }
-
-    public void setRmAgentPort(int rmAgentPort) {
-        this.rmAgentPort = rmAgentPort;
-    }
-
-    public String getNnAgentAddress() {
-        return nnAgentAddress;
-    }
-
-    public void setNnAgentAddress(String nnAgentAddress) {
-        this.nnAgentAddress = nnAgentAddress;
-    }
-
-    public int getNnAgentPort() {
-        return nnAgentPort;
-    }
-
-    public void setNnAgentPort(int nnAgentPort) {
-        this.nnAgentPort = nnAgentPort;
-    }
-
-    public String getHiveMetastoreAddress() {
-        return hiveMetastoreAddress;
-    }
-
-    public void setHiveMetastoreAddress(String hiveMetastoreAddress) {
-        this.hiveMetastoreAddress = hiveMetastoreAddress;
-    }
-
-    public int getHiveMetastorePort() {
-        return hiveMetastorePort;
-    }
-
-    public void setHiveMetastorePort(int hiveMetastorePort) {
-        this.hiveMetastorePort = hiveMetastorePort;
-    }
-
-    public String getHiveServerUrl() {
-        return hiveServerUrl;
-    }
-
-    public void setHiveServerUrl(String hiveServerUrl) {
-        this.hiveServerUrl = hiveServerUrl;
-    }
-
-    public String getHiveServerUsername() {
-        return hiveServerUsername;
-    }
-
-    public void setHiveServerUsername(String hiveServerUsername) {
-        this.hiveServerUsername = hiveServerUsername;
-    }
-
-    public boolean isHiveLegacy() {
-        return hiveLegacy;
-    }
-
-    public void setHiveLegacy(boolean hiveLagacy) {
-        this.hiveLegacy = hiveLagacy;
     }
 
     public String getId() {
@@ -243,22 +102,6 @@ public class EngineConfig implements Serializable {
 
     public void setWapPort(int wapPort) {
         this.wapPort = wapPort;
-    }
-
-    public String getPigHome() {
-        return pigHome;
-    }
-
-    public void setPigHome(String pigHome) {
-        this.pigHome = pigHome;
-    }
-
-    public String getPigTemp() {
-        return pigTemp;
-    }
-
-    public void setPigTemp(String pigTemp) {
-        this.pigTemp = pigTemp;
     }
 
     public String getHawqJdbcType() {

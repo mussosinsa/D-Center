@@ -15,14 +15,12 @@
         <property name="jobDetails">
             <list>
                 <ref bean="engineJobDetail"/>
-                <ref bean="alarmJobDetail"/>
             </list>
         </property>
 
         <property name="triggers">
             <list>
                 <ref bean="engineJobTrigger"/>
-                <ref bean="alarmJobTrigger"/>
             </list>
         </property>
     </bean>
@@ -44,17 +42,6 @@
         <property name="cronExpression" value="0 * * * * ?"/>
     </bean>
 
-    <bean name="alarmJobDetail" class="org.springframework.scheduling.quartz.JobDetailFactoryBean">
-        <property name="durability" value="true"/>
-        <property name="jobClass" value="org.opencloudengine.flamingo2.web.monitoring.AlarmJob"/>
-        <!--<property name="applicationContextJobDataKey" value="spring"/>-->
-    </bean>
-
-    <bean id="alarmJobTrigger" class="org.opencloudengine.flamingo2.engine.scheduler.QuartzCronTriggerFactoryBean">
-        <property name="jobDetail" ref="alarmJobDetail"/>
-        <property name="cronExpression" value="0 * * * * ?"/>
-    </bean>
-
     <!-- ========================= ENGINE REMOTE SERVICE DEFINITION ========================= -->
 
     <bean id="requestExecutor"
@@ -65,54 +52,11 @@
         <property name="connectionTimeout" value="3"/>
     </bean>
 
-    <bean id="hiveQueryRemoteService" class="org.opencloudengine.flamingo2.engine.hive.HiveQueryRemoteServiceImpl"/>
-
-    <bean name="/remote/hive" class="org.springframework.remoting.httpinvoker.HttpInvokerServiceExporter">
-        <property name="service" ref="hiveQueryRemoteService"/>
-        <property name="serviceInterface" value="org.opencloudengine.flamingo2.engine.hive.HiveQueryRemoteService"/>
-    </bean>
-
-    <bean id="historyServerRemoteService" class="org.opencloudengine.flamingo2.engine.hadoop.HistoryServerRemoteServiceImpl"/>
-
-    <bean name="/remote/history" class="org.springframework.remoting.httpinvoker.HttpInvokerServiceExporter">
-        <property name="service" ref="historyServerRemoteService"/>
-        <property name="serviceInterface"
-                  value="org.opencloudengine.flamingo2.engine.hadoop.HistoryServerRemoteService"/>
-    </bean>
-
-    <bean id="resourceManagerRemoteService" class="org.opencloudengine.flamingo2.engine.hadoop.ResourceManagerRemoteServiceImpl"/>
-
-    <bean name="/remote/resourcemanager" class="org.springframework.remoting.httpinvoker.HttpInvokerServiceExporter">
-        <property name="service" ref="resourceManagerRemoteService"/>
-        <property name="serviceInterface" value="org.opencloudengine.flamingo2.engine.hadoop.ResourceManagerRemoteService"/>
-    </bean>
-
     <bean id="systemMetricsRemoteService" class="org.opencloudengine.flamingo2.engine.remote.SystemMetricsRemoteServiceImpl"/>
 
     <bean name="/remote/system" class="org.springframework.remoting.httpinvoker.HttpInvokerServiceExporter">
         <property name="service" ref="systemMetricsRemoteService"/>
         <property name="serviceInterface" value="org.opencloudengine.flamingo2.engine.remote.SystemMetricsRemoteService"/>
-    </bean>
-
-    <bean id="namenodeRemoteService" class="org.opencloudengine.flamingo2.engine.hadoop.NamenodeRemoteServiceImpl"/>
-
-    <bean name="/remote/namenode" class="org.springframework.remoting.httpinvoker.HttpInvokerServiceExporter">
-        <property name="service" ref="namenodeRemoteService"/>
-        <property name="serviceInterface" value="org.opencloudengine.flamingo2.engine.hadoop.NamenodeRemoteService"/>
-    </bean>
-
-    <bean id="cldbRemoteService" class="org.opencloudengine.flamingo2.engine.monitoring.CLDBRemoteServiceImpl"/>
-
-    <bean name="/remote/cldb" class="org.springframework.remoting.httpinvoker.HttpInvokerServiceExporter">
-        <property name="service" ref="cldbRemoteService"/>
-        <property name="serviceInterface" value="org.opencloudengine.flamingo2.engine.monitoring.CLDBRemoteService"/>
-    </bean>
-
-    <bean id="fileSystemAuditRemoteService" class="org.opencloudengine.flamingo2.engine.fs.audit.FileSystemAuditRemoteServiceImpl"/>
-
-    <bean name="/remote/audit" class="org.springframework.remoting.httpinvoker.HttpInvokerServiceExporter">
-        <property name="service" ref="fileSystemAuditRemoteService"/>
-        <property name="serviceInterface" value="org.opencloudengine.flamingo2.engine.fs.audit.FileSystemAuditRemoteService"/>
     </bean>
 
     <!-- Job Scheduler Remote Service -->
@@ -150,15 +94,6 @@
     </bean>
 
     <!-- Job Scheduler Remote Service -->
-    <bean id="hdfsFileSystemRemoteService" class="org.opencloudengine.flamingo2.engine.fs.hdfs.HdfsFileSystemRemoteServiceImpl">
-        <property name="fileSystemAuditRemoteService" ref="fileSystemAuditRemoteService"/>
-    </bean>
-
-    <bean name="/remote/hdfs" class="org.springframework.remoting.httpinvoker.HttpInvokerServiceExporter">
-        <property name="service" ref="hdfsFileSystemRemoteService"/>
-        <property name="serviceInterface" value="org.opencloudengine.flamingo2.engine.fs.FileSystemRemoteService"/>
-    </bean>
-
     <!-- Batch Remote Service -->
     <bean id="batchRemoteService" class="org.opencloudengine.flamingo2.engine.batch.BatchServiceImpl">
         <property name="jobScheduler" ref="jobScheduler"/>
@@ -170,13 +105,6 @@
     </bean>
 
     <!-- Alarm Remote Service -->
-    <bean id="alarmRemoteService" class="org.opencloudengine.flamingo2.engine.monitoring.AlarmRemoteServiceImpl"/>
-
-    <bean name="/remote/alarm" class="org.springframework.remoting.httpinvoker.HttpInvokerServiceExporter">
-        <property name="service" ref="alarmRemoteService"/>
-        <property name="serviceInterface" value="org.opencloudengine.flamingo2.engine.monitoring.AlarmRemoteService"/>
-    </bean>
-
     <!-- Tree Remote Service -->
     <bean id="treeRemoteService" class="org.opencloudengine.flamingo2.engine.tree.TreeServiceImpl"/>
 

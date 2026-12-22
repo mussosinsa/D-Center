@@ -45,6 +45,15 @@ Compose 헬스체크는 대시보드의 설정 API 응답을 확인합니다. �
 
 상태 확인 경로는 Ceph `/api/health/minimal`, OpenMetadata `/api/v1/system/version`, Superset `/health`입니다. 인증이 필요한 Ceph Dashboard에서는 조회 권한이 있는 계정의 Dashboard API JWT를 주입합니다. 토큰의 발급과 갱신은 대상 환경에서 관리합니다. 상태 요청이 로그인 페이지로 리디렉션되면 API 기본 주소와 인증 설정을 확인하세요.
 
+## Flamingo 웹·수집기·시스템 에이전트 연결
+
+1. 저장소 루트에서 Compose 대시보드를 빌드하고 시작하세요. Ceph Dashboard URL과 조회 권한이 있는 토큰을 지정합니다. 카탈로그 및 분석 서버의 UI/API 주소도 지정합니다.
+2. `flamingo2-web`의 Tomcat 프로세스에 `DCENTER_DASHBOARD_URL`을 지정하세요. 예를 들어 Compose와 Tomcat이 같은 호스트에서 동작하면 `http://127.0.0.1:3000`을 사용합니다. 환경변수 대신 웹 WAR의 `WEB-INF/config.properties`에서 `integration.dashboard.url`을 설정할 수 있습니다. 웹 메뉴의 **대시보드**에서 통합 상태 화면을 엽니다. 통합 화면과 상태 API는 Flamingo 로그인 뒤에서 동작하며, 서비스별 관리 기능은 기존 권한으로 원본 UI에서 엽니다.
+3. Ceph 용량을 기존 수집기에 저장하려면 시스템 에이전트 프로세스에도 해당 클러스터의 `DCENTER_DASHBOARD_URL`을 지정하고 `DCENTER_CEPH_RGW_ENDPOINT`에 수집기의 오브젝트 스토리지 설정과 동일한 RGW URL을 지정하세요. 이 값은 **RGW 주소**이며 `CEPH_API_URL`은 **Ceph Dashboard 주소**입니다. RGW 주소가 일치하는 항목만 해당 클러스터의 원시 용량을 사용합니다. 여러 클러스터를 수집할 때는 클러스터마다 해당 클러스터를 조회하는 대시보드와 에이전트를 연결하세요.
+4. 수집기의 `WEB-INF/storage-clusters.properties`에 해당 에이전트 주소와 RGW 주소를 지정하고 해당 클러스터의 `object.storage.enabled`를 켜세요. 수집기는 시스템 에이전트의 기존 RPC를 사용해 전체·사용·남은 원시 용량을 기존 스토리지 저장소에 기록합니다. Ceph 응답이 없거나 유효하지 않으면 해당 수집 주기의 용량 기록을 건너뜁니다.
+
+웹 모듈과 에이전트에는 Ceph Dashboard 토큰이 필요하지 않습니다. Compose 대시보드가 토큰을 보관하고 상태 조회에 사용합니다. 웹에서 보이는 용량은 클러스터 전체 원시 용량입니다. 버킷별 사용량은 별도 지표가 필요합니다.
+
 ## 데이터 연결
 
 - Ceph RGW에서 필요한 버킷과 전용 읽기 자격 증명을 준비합니다. 카탈로그 수집을 위해 OpenMetadata 배포 버전의 S3 커넥터가 RGW의 사용자 지정 S3 엔드포인트를 지원하는지 확인하고, 지원하는 경우 해당 엔드포인트와 버킷을 지정합니다.

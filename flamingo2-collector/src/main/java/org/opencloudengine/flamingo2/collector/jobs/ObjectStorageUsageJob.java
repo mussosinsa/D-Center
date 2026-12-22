@@ -1,7 +1,7 @@
 package org.opencloudengine.flamingo2.collector.jobs;
 
 import org.opencloudengine.flamingo2.collector.ApplicationContextRegistry;
-import org.opencloudengine.flamingo2.collector.repository.HdfsService;
+import org.opencloudengine.flamingo2.collector.repository.ObjectStorageService;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
 import org.slf4j.Logger;
@@ -22,7 +22,7 @@ public class ObjectStorageUsageJob extends RemoteInvocation {
 
         ApplicationContext applicationContext = ApplicationContextRegistry.getApplicationContext();
         Map<String, SystemConfig> configs = ConfigurationHolder.getConfigs();
-        HdfsService hdfsService = applicationContext.getBean(HdfsService.class);
+        ObjectStorageService storageService = applicationContext.getBean(ObjectStorageService.class);
 
         Collection<SystemConfig> values = configs.values();
         for (SystemConfig config : values) {
@@ -33,8 +33,8 @@ public class ObjectStorageUsageJob extends RemoteInvocation {
             String address = config.getObjectAgentAddress();
             int port = config.getObjectAgentPort();
 
-            ObjectStorageAgentService service = getObjectStorageAgentService(address, port);
             try {
+                ObjectStorageAgentService service = getObjectStorageAgentService(address, port);
                 Map<String, Object> options = new HashMap<>();
                 options.put("provider", config.getObjectStorageProvider());
                 options.put("endpoint", config.getObjectStorageEndpoint());
@@ -42,11 +42,13 @@ public class ObjectStorageUsageJob extends RemoteInvocation {
                 options.put("timeout", config.getObjectStorageTimeout());
 
                 Map<String, Object> storageInfo = service.getObjectStorageInfo(options);
-                if (storageInfo == null) {
-                    storageInfo = new HashMap<>();
+                if (storageInfo == null || Boolean.FALSE.equals(storageInfo.get("cephMetricsAvailable"))) {
+                    logger.warn("Object Storage에서 유효한 사용량을 받지 못했습니다. cluster={}", config.getId());
+                    continue;
                 }
-                storageInfo.put("type", config.getObjectStorageProvider());
-                hdfsService.collect(config.getId(), config.getName(), storageInfo);
+                Map<String, Object> metrics = new HashMap<>(storageInfo);
+                metrics.put("type", config.getObjectStorageProvider());
+                storageService.collect(config.getId(), config.getName(), metrics);
             } catch (Exception ex) {
                 logger.warn("Object Storage 정보를 수집할 수 없습니다. cluster={}", config.getId(), ex);
             }

@@ -27,7 +27,6 @@ Ext.define('Flamingo2.view.designer.property.HADOOP_JAVA', {
     alias: 'widget.HADOOP_JAVA',
 
     requires: [
-        'Flamingo2.view.designer.property._JarBrowserField',
         'Flamingo2.view.designer.property._ValueGrid',
         'Flamingo2.view.designer.property._JarGrid'
     ],
@@ -50,9 +49,9 @@ Ext.define('Flamingo2.view.designer.property.HADOOP_JAVA', {
             },
             items: [
                 {
-                    xtype: '_jarBrowserField',
-                    fieldLabel: message.msg('workflow.common.mapreduce.jar'),
-                    emptyText: message.msg('workflow.common.mapreduce.jar.title'),
+                    xtype: 'textfield',
+                    fieldLabel: 'Local JAR',
+                    emptyText: '/path/to/application.jar',
                     allowBlank: false
                 },
                 {

@@ -44,7 +44,6 @@ public class WorkingPathInitializer implements InitializingBean {
         makeIfNotExist(configurationHelper.getHelper().get("visual.output"));
         makeIfNotExist(configurationHelper.getHelper().get("flamingo.workflow.logging.dir"));
         makeIfNotExist(configurationHelper.getHelper().get("artifact.cache.path"));
-        makeIfNotExist(configurationHelper.getHelper().get("pig.temp.dir"));
     }
 
     private void makeIfNotExist(String path) {

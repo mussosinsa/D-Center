@@ -23,7 +23,6 @@
 - Maven: **3.8+**
 - Tomcat: **8.5+** (최소 7 이상 가능)
 - DB: MySQL 5.1+ (권장: 호환되는 최신 LTS)
-- Hadoop/Hive 연동 시 대상 클러스터 접근 가능해야 함
 
 확인 명령어:
 
@@ -34,7 +33,7 @@ mvn -version
 
 ### 2.2 네트워크/권한
 
-- 애플리케이션 서버 ↔ DB/Hadoop/Hive/Object Storage 통신 가능
+- 애플리케이션 서버 ↔ DB/Object Storage 통신 가능
 - 운영 계정에 배포 경로 쓰기 권한
 - 방화벽 및 Reverse Proxy 정책 사전 반영
 
@@ -140,7 +139,6 @@ cp flamingo2-web/target/flamingo2-web.war /opt/tomcat/webapps/
 
 - `flamingo2-web/src/main/webapp/WEB-INF/app.properties`
 - `flamingo2-web/src/main/webapp/WEB-INF/config.properties`
-- `flamingo2-web/src/main/webapp/WEB-INF/hadoop.properties`
 
 운영 시에는 소스 내 파일 직접 수정 대신,
 - 배포 파이프라인에서 환경별 템플릿 주입 또는
@@ -169,15 +167,11 @@ export CATALINA_OPTS="-Xms2g -Xmx2g -XX:+UseG1GC -Dfile.encoding=UTF-8 -Duser.ti
 
 `config.properties` 기준:
 
-- `storage.mode=hadoop`: HDFS 전용
 - `storage.mode=object`: Ceph/MinIO 전용
-- `storage.mode=hybrid`: HDFS + Object 병행
 
 예시:
 
 ```properties
-storage.mode=hybrid
-storage.hadoop.enabled=true
 storage.object.enabled=true
 
 storage.object.provider=minio
@@ -211,8 +205,8 @@ ps -ef | grep tomcat
 ### 7.2 헬스 체크
 
 - 로그인 페이지 또는 인덱스 페이지 HTTP 200 확인
-- 주요 메뉴(HDFS Browser, Workflow, Monitoring) 접근 확인
-- DB/Hadoop/Hive 연동 API 샘플 호출 확인
+- 주요 메뉴(대시보드와 Workflow) 접근 확인
+- DB/Object Storage 연동 API 샘플 호출 확인
 
 ---
 
@@ -255,7 +249,7 @@ ps -ef | grep tomcat
 
 1. `java -version`으로 Java 11 확인
 2. `JAVA_HOME`, `CATALINA_OPTS` 확인
-3. DB/Hadoop/Hive/Object Storage 연결 확인
+3. DB/Object Storage 연결 확인
 4. 최근 릴리즈의 설정 변경(diff) 확인
 5. 로그에서 최초 에러 시점/스택트레이스 우선 확인
 6. 즉시 롤백 필요 여부 판단(영향 범위 기준)
@@ -266,10 +260,10 @@ ps -ef | grep tomcat
 
 - [ ] Java 11 고정
 - [ ] Maven/Tomcat 버전 정책 충족
-- [ ] 환경별 설정값(app/config/hadoop.properties) 검증
+- [ ] 환경별 설정값(config.properties 및 storage-clusters.properties) 검증
 - [ ] 로그 롤링/보존 정책 적용
 - [ ] 백업/복구 리허설 완료
-- [ ] 스토리지 모드(hadoop/object/hybrid) 검증
+- [ ] Ceph 오브젝트 스토리지 검증
 - [ ] 재기동 및 롤백 절차 문서화
 
 ---
@@ -290,4 +284,4 @@ cp flamingo2-web/target/flamingo2-web.war /opt/tomcat/webapps/
 curl -I http://localhost:8080/flamingo2-web/
 ```
 
-운영 반영 전에는 반드시 스테이징에서 연동 항목(DB/Hadoop/Hive/Object Storage)까지 검증하세요.
+운영 반영 전에는 반드시 스테이징에서 연동 항목(DB/Object Storage)까지 검증하세요.

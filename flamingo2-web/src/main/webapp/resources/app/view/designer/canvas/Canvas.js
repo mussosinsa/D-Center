@@ -123,31 +123,11 @@ Ext.define('Flamingo2.view.designer.canvas.Canvas', {
     requires: [
         'Flamingo2.view.designer.canvas.CanvasController',
 
-        'Flamingo2.view.designer.property.HADOOP_HIVE',
-        'Flamingo2.view.designer.property.HADOOP_MR',
         'Flamingo2.view.designer.property.HADOOP_JAVA',
         'Flamingo2.view.designer.property.HADOOP_SHELL',
         'Flamingo2.view.designer.property.HADOOP_PYTHON',
-        'Flamingo2.view.designer.property.HADOOP_PIG',
-        'Flamingo2.view.designer.property.HADOOP_SQOOP_IMPORT',
-        'Flamingo2.view.designer.property.HADOOP_SQOOP_EXPORT',
-        'Flamingo2.view.designer.property.HADOOP_SPARK',
         'Flamingo2.view.designer.property.HADOOP_R',
 
-        'Flamingo2.view.designer.property.ankus.ALG_ANKUS_CERTAIN_FACTOR_SUM',
-        'Flamingo2.view.designer.property.ankus.ALG_ANKUS_CF_ITEM_RECOMMEND',
-        'Flamingo2.view.designer.property.ankus.ALG_ANKUS_CF_SIM',
-        'Flamingo2.view.designer.property.ankus.ALG_ANKUS_CF_USER_RECOMMEND',
-        'Flamingo2.view.designer.property.ankus.ALG_ANKUS_CONTENT_SIM',
-        'Flamingo2.view.designer.property.ankus.ALG_ANKUS_CORR_BOOL',
-        'Flamingo2.view.designer.property.ankus.ALG_ANKUS_CORR_NUMERIC',
-        'Flamingo2.view.designer.property.ankus.ALG_ANKUS_CORR_STRING',
-        'Flamingo2.view.designer.property.ankus.ALG_ANKUS_KMEANS',
-        'Flamingo2.view.designer.property.ankus.ALG_ANKUS_EM',
-        'Flamingo2.view.designer.property.ankus.ALG_ANKUS_ID3',
-        'Flamingo2.view.designer.property.ankus.ALG_ANKUS_NOMINAL_STATISTICS',
-        'Flamingo2.view.designer.property.ankus.ALG_ANKUS_NORMAL',
-        'Flamingo2.view.designer.property.ankus.ALG_ANKUS_NUMERIC_STATISTICS',
 
         'Flamingo2.view.designer.property.bpmn.BPMN_INCLUSIVE_FORK',
         'Flamingo2.view.designer.property.bpmn.BPMN_INCLUSIVE_JOIN',
@@ -155,28 +135,7 @@ Ext.define('Flamingo2.view.designer.canvas.Canvas', {
         'Flamingo2.view.designer.property.bpmn.BPMN_JOIN',
         'Flamingo2.view.designer.property.bpmn.SUBPROCESS',
 
-        'Flamingo2.view.designer.property.etl.ETL_UIMA_APP',
-        'Flamingo2.view.designer.property.etl.ETL_UIMA_SEQ',
-        'Flamingo2.view.designer.property.etl.ETL_APACHE_ACCESS',
-        'Flamingo2.view.designer.property.etl.ETL_CHAR_REMOVER',
 
-        'Flamingo2.view.designer.property.mahout.ALG_MAHOUT_CF_ITEM',
-        'Flamingo2.view.designer.property.mahout.ALG_MAHOUT_KMEANS',
-        'Flamingo2.view.designer.property.mahout.ALG_MAHOUT_FUZZY_K_MEANS',
-        'Flamingo2.view.designer.property.mahout.ALG_MAHOUT_MINHASH',
-        'Flamingo2.view.designer.property.mahout.ALG_MAHOUT_CANOPY',
-        'Flamingo2.view.designer.property.mahout.ALG_MAHOUT_PARALLEL_FP_MINING',
-        'Flamingo2.view.designer.property.mahout.ALG_MAHOUT_MATRIX_FACT_ALS',
-        'Flamingo2.view.designer.property.mahout.ALG_MAHOUT_PARALLEL_ALS',
-        'Flamingo2.view.designer.property.mahout.ALG_MAHOUT_NAIVE_MATRIX',
-        'Flamingo2.view.designer.property.mahout.ALG_MAHOUT_SPECTRAL_K_MEANS',
-        'Flamingo2.view.designer.property.mahout.ALG_MAHOUT_STREAMING_K_MEANS',
-        'Flamingo2.view.designer.property.mahout.ALG_MAHOUT_SEQ2SPARSE',
-        'Flamingo2.view.designer.property.mahout.ALG_MAHOUT_TESTNB',
-        'Flamingo2.view.designer.property.mahout.ALG_MAHOUT_TRAINNB',
-        'Flamingo2.view.designer.property.mahout.ALG_MAHOUT_QUALCLUSTER',
-        'Flamingo2.view.designer.property.mahout.ALG_MAHOUT_CLUSTER_DUMP',
-        'Flamingo2.view.designer.property.mahout.ALG_MAHOUT_SEQDIRECTORY'
     ],
 
     controller: 'canvasController',
@@ -299,21 +258,6 @@ Ext.define('Flamingo2.view.designer.canvas.Canvas', {
                     disabled: true,
                     listeners: {
                         click: 'onWorkflowCopyClick'
-                    }
-                },
-                '->',
-                {
-                    text: message.msg('fs.hdfs.common.browser'),
-                    iconCls: 'designer-filesystem',
-                    listeners: {
-                        click: 'onHdfsBrowserClick'
-                    }
-                },
-                {
-                    text: message.msg('hive.title'),
-                    iconCls: 'designer-hive',
-                    listeners: {
-                        click: 'onHiveClick'
                     }
                 }
             ]

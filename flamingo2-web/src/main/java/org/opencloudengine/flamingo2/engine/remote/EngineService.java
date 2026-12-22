@@ -19,19 +19,9 @@ package org.opencloudengine.flamingo2.engine.remote;
 import org.opencloudengine.flamingo2.agent.system.SystemUserService;
 import org.opencloudengine.flamingo2.engine.batch.BatchService;
 import org.opencloudengine.flamingo2.engine.designer.DesignerService;
-import org.opencloudengine.flamingo2.engine.fs.FileSystemRemoteService;
-import org.opencloudengine.flamingo2.engine.fs.audit.FileSystemAuditRemoteService;
-import org.opencloudengine.flamingo2.engine.hadoop.HistoryServerRemoteService;
-import org.opencloudengine.flamingo2.engine.hadoop.NamenodeRemoteService;
-import org.opencloudengine.flamingo2.engine.hadoop.ResourceManagerRemoteService;
 import org.opencloudengine.flamingo2.engine.hawq.HawqService;
 import org.opencloudengine.flamingo2.engine.history.TaskHistoryRemoteService;
 import org.opencloudengine.flamingo2.engine.history.WorkflowHistoryRemoteService;
-import org.opencloudengine.flamingo2.engine.hive.HiveMetastoreService;
-import org.opencloudengine.flamingo2.engine.hive.HiveQueryRemoteService;
-import org.opencloudengine.flamingo2.engine.monitoring.AlarmRemoteService;
-import org.opencloudengine.flamingo2.engine.monitoring.CLDBRemoteService;
-import org.opencloudengine.flamingo2.engine.pig.PigRemoteService;
 import org.opencloudengine.flamingo2.engine.scheduler.SchedulerRemoteService;
 import org.opencloudengine.flamingo2.engine.tree.TreeService;
 import org.opencloudengine.flamingo2.engine.visual.VisualService;
@@ -41,29 +31,13 @@ import org.opencloudengine.flamingo2.engine.visual.VisualService;
  */
 public interface EngineService {
 
-    HiveQueryRemoteService getHiveQueryService();
-
-    FileSystemRemoteService getFileSystemService();
-
-    HistoryServerRemoteService getHistoryServerRemoteService();
-
-    ResourceManagerRemoteService getResourceManagerRemoteService();
-
     SystemMetricsRemoteService getSystemMetricsRemoteService();
-
-    NamenodeRemoteService getNamenodeRemoteService();
-
-    FileSystemAuditRemoteService getFileSystemAuditRemoteService();
-
-    HiveMetastoreService getHiveMetastoreServcice();
 
     VisualService getVisualService();
 
     HawqService getHawqService();
 
     SystemUserService getSystemUserService();
-
-    PigRemoteService getPigRemoteService();
 
     SchedulerRemoteService getSchedulerRemoteService();
 
@@ -74,10 +48,6 @@ public interface EngineService {
     TaskHistoryRemoteService getTaskHistoryRemoteService();
 
     WorkflowHistoryRemoteService getWorkflowHistoryRemoteService();
-
-    CLDBRemoteService getCLDBRemoteService();
-
-    AlarmRemoteService getAlarmRemoteService();
 
     TreeService getTreeRemoteService();
 }

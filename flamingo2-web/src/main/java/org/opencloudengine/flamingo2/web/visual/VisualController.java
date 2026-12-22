@@ -47,63 +47,6 @@ public class VisualController extends DefaultController {
      */
     private Logger logger = LoggerFactory.getLogger(VisualController.class);
 
-    @RequestMapping(value = "/loadHdfs", method = RequestMethod.POST)
-    @ResponseStatus(HttpStatus.OK)
-    public Response loadHdfs(@RequestBody Map params) {
-
-        Response response = new Response();
-        try {
-            String clusterName = params.get("clusterName").toString();
-            EngineService engineService = this.getEngineService(clusterName);
-
-            VisualService service = engineService.getVisualService();
-            Map resultMap = service.loadHdfs(params);
-
-            if ((boolean) resultMap.get("success")) {
-                response.setSuccess(true);
-                response.getMap().putAll(resultMap);
-            } else {
-                response.setSuccess(false);
-            }
-        } catch (Exception ex) {
-            response.setSuccess(false);
-            response.getError().setMessage(ex.getMessage());
-            if (ex.getCause() != null) response.getError().setCause(ex.getCause().getMessage());
-            response.getError().setException(ExceptionUtils.getFullStackTrace(ex));
-            logger.info(ex.toString());
-        }
-        return response;
-    }
-
-    @RequestMapping(value = "/listVariablesHdfs", method = RequestMethod.POST)
-    @ResponseStatus(HttpStatus.OK)
-    public Response listVariablesHdfs(@RequestBody Map params) {
-
-        Response response = new Response();
-        try {
-            String clusterName = params.get("clusterName").toString();
-            EngineService engineService = this.getEngineService(clusterName);
-
-            VisualService service = engineService.getVisualService();
-            Map resultMap = service.listVariablesHdfs(params);
-
-            if ((boolean) resultMap.get("success")) {
-                response.setSuccess(true);
-                response.getMap().putAll(resultMap);
-            } else {
-                response.setSuccess(false);
-            }
-
-        } catch (Exception ex) {
-            response.setSuccess(false);
-            response.getError().setMessage(ex.getMessage());
-            if (ex.getCause() != null) response.getError().setCause(ex.getCause().getMessage());
-            response.getError().setException(ExceptionUtils.getFullStackTrace(ex));
-            logger.info(ex.toString());
-        }
-        return response;
-    }
-
     @RequestMapping(value = "/createPng", method = RequestMethod.POST)
     @ResponseStatus(HttpStatus.OK)
     public Response createPng(@RequestBody Map params) {

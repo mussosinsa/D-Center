@@ -54,8 +54,8 @@ public class ConfigurationHelper implements InitializingBean {
     private Properties config;
 
     @Autowired
-    @Qualifier("hadoop")
-    private Properties hadoop;
+    @Qualifier("engineClusters")
+    private Properties engineClusters;
 
     /**
      * Property Key Value를 담고 있는 map
@@ -92,7 +92,7 @@ public class ConfigurationHelper implements InitializingBean {
         this.helper = this;
         inject(app);
         inject(config);
-        inject(hadoop);
+        inject(engineClusters);
     }
 
     public void inject(Properties config) {

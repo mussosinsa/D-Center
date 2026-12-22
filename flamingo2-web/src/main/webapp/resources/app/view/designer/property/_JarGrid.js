@@ -37,7 +37,7 @@ Ext.define('Flamingo2.view.designer.property._JarGrid', {
     forceFit: true,
     columnLines: true,
     hasDefaults: false,
-    fileBrowser: true,
+    fileBrowser: false,
     columns: [
         {
             text: message.msg('common.path'),

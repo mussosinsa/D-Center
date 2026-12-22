@@ -22,70 +22,21 @@ Flamingo is a Big Data platform based on Apache Hadoop Ecosystem. It provides a 
 
 - [설치 및 운영 가이드 (Java 11)](OPERATION_GUIDE.md)
 
-### System Requirement
+### System requirements
 
-* JDK 11 or higher
-* Apache Tomcat 7 or higher
-* Apache Hadoop 2.0 or higher
-* Apache Hive 0.13 or higher
-* MySQL 5.1 or higher
-* node.js
-* R 3.0
-* Apache HAWQ 1.0 or higher
-
-### Features
-
-* HDFS Management
-  * HDFS Browser
-  * Audit
-* Integration with RStudion
-  * SSO with RStudio
-  * RHive & RHadoop
-** Monitoring
-  * Resource Manager
-  * Namenode and Datanode
-  * Cluster Node
-  * YARN Application
-    * Force Kill
-    * Queue Management
-  * Application Log
-  * MapReduce Job
-* Pivotal HAWQ
-  * HAWQ Query Editor
-  * Database & Table Management
-  * Role Management
-  * Query Executor
-* Apache Hive
-  * Hive Query Editor
-  * Database & Table Management
-  * Hive Metastore Integration
-  * Query Executor
-* Apache Pig
-* Workflow Designer
-  * MapReduce
-  * Hive QL
-  * Pig Latin
-  * Spark
-  * Java
-  * Python
-  * Mahout
-  * Ankus
-  * ETL
-  * UIMA
-  * Parallel Join/Fork
-* Batch Scheduler
-* Archive
-  * YARN Application
-  * MapReduce Job
-* System Management
-  * Menu Management
-  * User Management
-  * Permission Management
-  * Apache HAWQ User Management
+* JDK 11 and Maven
+* Apache Tomcat and MySQL for the Flamingo web application and collector
+* Docker Compose for the D-Center integration dashboard
 
 ### D-Center integrated operations
 
-The [integration dashboard](integrations/dashboard/README.md) provides a separate
-web UI for Ceph Dashboard, OpenMetadata, and Apache Superset status and navigation.
+The [integration dashboard](integrations/dashboard/README.md) connects Ceph,
+OpenMetadata, and Apache Superset. Run it from the repository root with
+`docker compose up -d --build --wait`. The collector uses
+`WEB-INF/storage-clusters.properties` to select object storage endpoints.
 
-Run it from the repository root with `docker compose up -d --build --wait`.
+The existing database table `FL_CL_HDFS` is retained for compatibility.
+The collector writes object-storage measurements there. Existing data is not migrated or dropped.
+
+See the [Docker Compose operations guide](deploy/README.md) for the Flamingo
+web, collector, system-agent, and MariaDB deployment profile.

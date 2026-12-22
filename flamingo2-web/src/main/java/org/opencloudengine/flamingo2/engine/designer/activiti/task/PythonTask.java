@@ -51,14 +51,8 @@ public class PythonTask extends InterceptorAbstractTask {
      */
     private Logger logger = LoggerFactory.getLogger(PythonTask.class);
 
-    /**
-     * Default HDFS File System URL
-     */
-    private String fsDefaultFS;
-
     @Override
     public void runTask(ProcessInstance instance) throws Exception {
-        fsDefaultFS = String.format("hdfs://%s:%s", getHelper().get(clusterName + ".nn.address"), getHelper().get(clusterName + ".nn.port"));
 
         FileUtils.forceMkdir(new File(working));
 
@@ -137,19 +131,8 @@ public class PythonTask extends InterceptorAbstractTask {
     public Map<String, String> getDefaultEnvs(String working) {
         Map<String, String> envs = new HashMap<>();
 
-        envs.put("PATH", "/bin:/usr/bin:/usr/local/bin" + ":" + getHelper().get("hadoop.home") + "/bin" + ":" + getHelper().get("hive.home") + "/bin" + ":" + getHelper().get("pig.home") + "/bin");
-        envs.put("HADOOP_CLIENT_OPTS", MessageFormatter.format("-javaagent:{}=resourcescript:mr2.bm", getHelper().get("flamingo.mr.agent.jar.path")).getMessage());
+        envs.put("PATH", "/bin:/usr/bin:/usr/local/bin");
         envs.put("JAVA_HOME", getHelper().get("java.home"));
-        envs.put("HADOOP_HDFS_HOME", getHelper().get("hadoop.hdfs.home"));
-        envs.put("HADOOP_MAPRED_HOME", getHelper().get("hadoop.mapred.home"));
-        envs.put("HADOOP_HOME", getHelper().get("hadoop.home"));
-        envs.put("HIVE_HOME", getHelper().get("hive.home"));
-        envs.put("PIG_HOME", getHelper().get("pig.home"));
-        if (!isEmpty(getHelper().get("hadoop.user.name"))) {
-            envs.put("HADOOP_USER_NAME", getHelper().get("hadoop.user.name"));
-        } else {
-            envs.put("HADOOP_USER_NAME", this.username);
-        }
 
         String[] environmentKeys = getValues("environmentKeys");
         String[] environmentValues = getValues("environmentValues");

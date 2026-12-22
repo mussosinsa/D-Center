@@ -103,11 +103,5 @@ Ext.define('Flamingo2.view.designer.canvas.CanvasController', {
     },
     onWorkflowCopyClick: function () {
         Ext.create('Flamingo2.view.designer.canvas.events.onCanvasActionController').onWorkflowCopyClick();
-    },
-    onHdfsBrowserClick: function () {
-        Ext.create('Flamingo2.view.designer.canvas.HdfsBrowserWindow').center().show();
-    },
-    onHiveClick: function () {
-        Ext.create('Flamingo2.view.designer.canvas.HiveEditorWindow').center().show();
     }
 });

@@ -30,34 +30,9 @@ Ext.define('Flamingo2.view.designer.nodeList.NodeTab', {
             xtype: 'nodeList'
         },
         {
-            title: message.msg('workflow.common.hadoop.eco'),
-            xtype: 'nodeList',
-            type: 'HADOOP'
-        },
-        {
             title: message.msg('workflow.common.stat'),
             xtype: 'nodeList',
             type: 'STATISTICS'
-        },
-        {
-            title: message.msg('workflow.common.data.process'),
-            xtype: 'nodeList',
-            type: 'ETL'
-        },
-        {
-            title: message.msg('workflow.common.data.mining'),
-            xtype: 'nodeList',
-            type: 'MINING'
-        },
-        {
-            title: message.msg('workflow.common.mahaut'),
-            xtype: 'nodeList',
-            type: 'MAHOUT'
-        },
-        {
-            title: message.msg('workflow.common.inmemory'),
-            xtype: 'nodeList',
-            type: 'INMEMORY'
         },
         {
             title: message.msg('workflow.common.integration'),

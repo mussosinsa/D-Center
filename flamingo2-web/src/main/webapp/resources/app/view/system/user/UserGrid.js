@@ -111,13 +111,6 @@ Ext.define('Flamingo2.view.system.user.UserGrid', {
             flex: 0.3
         },
         {
-            text: message.msg('system.user.common.hdfsUserHome'),
-            dataIndex: 'hdfs_user_home',
-            name: 'hdfs_user_home',
-            align: 'center',
-            flex: 0.3
-        },
-        {
             text: message.msg('common.group'),
             dataIndex: 'user_group',
             align: 'center',

@@ -18,7 +18,6 @@ package org.opencloudengine.flamingo2.web.system;
 
 import org.opencloudengine.flamingo2.core.exception.ServiceException;
 import org.opencloudengine.flamingo2.core.rest.Response;
-import org.opencloudengine.flamingo2.engine.hadoop.ResourceManagerRemoteService;
 import org.opencloudengine.flamingo2.engine.remote.EngineService;
 import org.opencloudengine.flamingo2.web.configuration.DefaultController;
 import org.opencloudengine.flamingo2.web.configuration.EngineConfig;
@@ -97,42 +96,6 @@ public class LicenseController extends DefaultController {
                 licenseService.deleteLicense(licenseFilename);
             }
             licenseService.deleteLicense("temp");
-        }
-
-        return response;
-    }
-
-    @RequestMapping(value = "valid", method = RequestMethod.GET)
-    @ResponseStatus(HttpStatus.OK)
-    @ResponseBody
-    public Response valid(@RequestParam String clusterName) {
-        Response response = new Response();
-        try {
-            EngineConfig engineConfig = this.getEngineConfig(clusterName);
-            EngineService engineService = this.getEngineService(clusterName);
-            ResourceManagerRemoteService service = engineService.getResourceManagerRemoteService();
-            Map<String, Object> resourceManagerInfo = service.getResourceManagerInfo(engineConfig);
-            Map<String, Object> cluster = (Map<String, Object>) resourceManagerInfo.get("cluster");
-
-            int nodeSum = Integer.parseInt(cluster.get("lostNodes").toString());
-            nodeSum += Integer.parseInt(cluster.get("activeNodes").toString());
-            nodeSum += Integer.parseInt(cluster.get("unhealthyNodes").toString());
-            nodeSum += Integer.parseInt(cluster.get("decommissionedNodes").toString());
-            nodeSum += Integer.parseInt(cluster.get("rebootedNodes").toString());
-
-            int maxNode = Integer.parseInt(licenseService.getMaxNode(licenseFilename));
-
-            if (nodeSum > maxNode) {
-                response.getMap().put("isValid", false);
-                response.getMap().put("maxNode", maxNode);
-            } else {
-                response.getMap().put("isValid", true);
-            }
-
-            response.setSuccess(true);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            response.setSuccess(false);
         }
 
         return response;

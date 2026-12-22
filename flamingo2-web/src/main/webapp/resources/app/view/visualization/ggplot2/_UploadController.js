@@ -389,7 +389,6 @@ Ext.define('Flamingo2.view.visualization.ggplot2._UploadController', {
     },
 
     onHdfsBrowseClick: function () {
-        Ext.create('Flamingo2.view.fs.hdfs.simple.SimpleHdfsFileBrowser').show();
     },
 
     onHdfsFileClose: function (record) {

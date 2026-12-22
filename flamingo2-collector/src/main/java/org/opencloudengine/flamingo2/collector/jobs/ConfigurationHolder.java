@@ -29,7 +29,7 @@ public class ConfigurationHolder {
 
     static {
         ApplicationContext applicationContext = ApplicationContextRegistry.getApplicationContext();
-        Properties props = (Properties) applicationContext.getBean("hadoop");
+        Properties props = (Properties) applicationContext.getBean("storageClusters");
 
         configs = new HashMap();
 
@@ -48,35 +48,14 @@ public class ConfigurationHolder {
             engine.setWebPort(Integer.parseInt(props.getProperty(qualifier + ".web.port")));
             engine.setName(name);
 
-            engine.setHsAddress(props.getProperty(qualifier + ".hs.address"));
-            engine.setHsPort(Integer.parseInt(props.getProperty(qualifier + ".hs.port")));
-
-            engine.setRmAddress(props.getProperty(qualifier + ".rm.address"));
-            engine.setRmPort(Integer.parseInt(props.getProperty(qualifier + ".rm.port")));
-
-            engine.setNnAddress(props.getProperty(qualifier + ".nn.address"));
-            engine.setNnPort(Integer.parseInt(props.getProperty(qualifier + ".nn.port")));
-
-            engine.setRmAgentAddress(props.getProperty(qualifier + ".rm.agent.address"));
-            engine.setRmAgentPort(Integer.parseInt(props.getProperty(qualifier + ".rm.agent.port")));
-
-            engine.setNnAgentAddress(props.getProperty(qualifier + ".nn.agent.address"));
-            engine.setNnAgentPort(Integer.parseInt(props.getProperty(qualifier + ".nn.agent.port")));
-
-            engine.setHiveServerUrl(props.getProperty(qualifier + ".hive.server2.url"));
-            engine.setHiveServerUsername(props.getProperty(qualifier + ".hive.server2.username"));
-
-            engine.setHiveMetastoreAddress(props.getProperty(qualifier + ".hive.metastore.address"));
-            engine.setHiveMetastorePort(Integer.parseInt(props.getProperty(qualifier + ".hive.metastore.port")));
-
             engine.setObjectStorageEnabled(parseBoolean(props, qualifier + ".object.storage.enabled", false));
             engine.setObjectStorageProvider(parseString(props, qualifier + ".object.storage.provider", "minio"));
             engine.setObjectStorageEndpoint(parseString(props, qualifier + ".object.storage.endpoint", ""));
             engine.setObjectStorageBucket(parseString(props, qualifier + ".object.storage.bucket", ""));
             engine.setObjectStorageTimeout(parseInt(props, qualifier + ".object.storage.timeout", 30000));
 
-            engine.setObjectAgentAddress(parseString(props, qualifier + ".object.agent.address", engine.getNnAgentAddress()));
-            engine.setObjectAgentPort(parseInt(props, qualifier + ".object.agent.port", engine.getNnAgentPort()));
+            engine.setObjectAgentAddress(parseString(props, qualifier + ".object.agent.address", "127.0.0.1"));
+            engine.setObjectAgentPort(parseInt(props, qualifier + ".object.agent.port", 2020));
         }
 
     }

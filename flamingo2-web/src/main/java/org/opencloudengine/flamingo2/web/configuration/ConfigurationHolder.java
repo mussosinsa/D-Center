@@ -31,7 +31,7 @@ import java.util.Map;
 import java.util.Properties;
 
 /**
- * Hadoop 환경 설정 정보를 로딩하고 유지하는 환경설정 지정자.
+ * 워크플로우 엔진 설정 정보를 로딩하고 유지하는 환경설정 지정자.
  *
  * @author Byoung Gon, Kim
  * @since 2.0
@@ -42,14 +42,14 @@ public class ConfigurationHolder {
 
     static {
         ApplicationContext applicationContext = ApplicationContextRegistry.getApplicationContext();
-        Resource resource = applicationContext.getResource("/WEB-INF/hadoop.properties");
+        Resource resource = applicationContext.getResource("/WEB-INF/engine-clusters.properties");
         Properties props = new Properties();
         try {
             // UTF-8 처리를 위해서 다음과 같이 처리함 (Java 7)
             BufferedReader in = new BufferedReader(new InputStreamReader(resource.getInputStream(), StandardCharsets.UTF_8));
             props.load(in);
         } catch (Exception ex) {
-            throw new ServiceException("/WEB-INF/hadoop.properties file can not be loaded.", ex);
+            throw new ServiceException("/WEB-INF/engine-clusters.properties file can not be loaded.", ex);
         }
 
         engines = new HashMap();
@@ -67,36 +67,18 @@ public class ConfigurationHolder {
             engine.setId(qualifier);
             engine.setName(name);
 
-            engine.setHsAddress(props.getProperty(qualifier + ".hs.address"));
-            engine.setHsPort(Integer.parseInt(props.getProperty(qualifier + ".hs.port")));
 
             engine.setWapAddress(props.getProperty(qualifier + ".wap.address"));
             engine.setWapPort(Integer.parseInt(props.getProperty(qualifier + ".wap.port")));
 
-            engine.setRmAddress(props.getProperty(qualifier + ".rm.address"));
-            engine.setRmPort(Integer.parseInt(props.getProperty(qualifier + ".rm.port")));
 
-            engine.setNnAddress(props.getProperty(qualifier + ".nn.address"));
-            engine.setNnPort(Integer.parseInt(props.getProperty(qualifier + ".nn.port")));
 
-            engine.setRmAgentAddress(props.getProperty(qualifier + ".rm.agent.address"));
-            engine.setRmAgentPort(Integer.parseInt(props.getProperty(qualifier + ".rm.agent.port")));
 
-            engine.setNnAgentAddress(props.getProperty(qualifier + ".nn.agent.address"));
-            engine.setNnAgentPort(Integer.parseInt(props.getProperty(qualifier + ".nn.agent.port")));
 
-            engine.setHiveServerUrl(props.getProperty(qualifier + ".hive.server2.url"));
-            engine.setHiveServerUsername(props.getProperty(qualifier + ".hive.server2.username"));
 
-            engine.setHiveMetastoreAddress(props.getProperty(qualifier + ".hive.metastore.address"));
-            engine.setHiveMetastorePort(Integer.parseInt(props.getProperty(qualifier + ".hive.metastore.port")));
-            engine.setHiveLegacy(Boolean.parseBoolean(props.getProperty(qualifier + ".hive.legacy")));
 
             // FIXME 여기 경로 변경하도록 함
-            // ConfigurationHelper.getHelper().get("pig.home");
             // ConfigurationHelper.getHelper().get("visual.rdata.tmp");
-            engine.setPigHome(props.getProperty(qualifier + ".pig.home"));
-            engine.setPigTemp(props.getProperty(qualifier + ".pig.temp"));
 
             engine.setHawqJdbcType(props.getProperty(qualifier + ".hawq.jdbc.type"));
             engine.setHawqGreenplumConnectionUrl(props.getProperty(qualifier + ".hawq.greenplum.connectionUrl"));

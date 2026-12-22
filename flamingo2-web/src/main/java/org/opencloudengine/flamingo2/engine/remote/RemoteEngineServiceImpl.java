@@ -19,19 +19,9 @@ package org.opencloudengine.flamingo2.engine.remote;
 import org.opencloudengine.flamingo2.agent.system.SystemUserService;
 import org.opencloudengine.flamingo2.engine.batch.BatchService;
 import org.opencloudengine.flamingo2.engine.designer.DesignerService;
-import org.opencloudengine.flamingo2.engine.fs.FileSystemRemoteService;
-import org.opencloudengine.flamingo2.engine.fs.audit.FileSystemAuditRemoteService;
-import org.opencloudengine.flamingo2.engine.hadoop.HistoryServerRemoteService;
-import org.opencloudengine.flamingo2.engine.hadoop.NamenodeRemoteService;
-import org.opencloudengine.flamingo2.engine.hadoop.ResourceManagerRemoteService;
 import org.opencloudengine.flamingo2.engine.hawq.HawqService;
 import org.opencloudengine.flamingo2.engine.history.TaskHistoryRemoteService;
 import org.opencloudengine.flamingo2.engine.history.WorkflowHistoryRemoteService;
-import org.opencloudengine.flamingo2.engine.hive.HiveMetastoreService;
-import org.opencloudengine.flamingo2.engine.hive.HiveQueryRemoteService;
-import org.opencloudengine.flamingo2.engine.monitoring.AlarmRemoteService;
-import org.opencloudengine.flamingo2.engine.monitoring.CLDBRemoteService;
-import org.opencloudengine.flamingo2.engine.pig.PigRemoteService;
 import org.opencloudengine.flamingo2.engine.scheduler.SchedulerRemoteService;
 import org.opencloudengine.flamingo2.engine.tree.TreeService;
 import org.opencloudengine.flamingo2.engine.visual.VisualService;
@@ -42,7 +32,7 @@ import static org.slf4j.helpers.MessageFormatter.arrayFormat;
 
 /**
  * Remote Invocation 방식으로 다른 JVM 상에서 Engine에서 제공하는 서비스를 제공하는 Engine Service 구현체.
- * 이 설정은 <tt>/WEB-INF/hadoop.properties</tt> 파일의 <tt>remote.engine.enabled</tt> 설정값이 <tt>true</tt>인 경우 동작한다.
+ * 이 설정은 <tt>/WEB-INF/engine-clusters.properties</tt> 파일의 <tt>remote.engine.enabled</tt> 설정값이 <tt>true</tt>인 경우 동작한다.
  * 또한 이렇게 설정된 경우 <tt>*.engine.address</tt>과 <tt>*.engine.port</tt>으로 정의한 값에 따라서 다른 JVM에 배포되어 있는
  * Flamingo Engine에 접근하게 된다.
  *
@@ -61,51 +51,9 @@ public class RemoteEngineServiceImpl implements EngineService {
     }
 
     @Override
-    public HiveQueryRemoteService getHiveQueryService() {
-        String url = getRemoteServiceUrl("hive");
-        return getRemoteService(url, HiveQueryRemoteService.class);
-    }
-
-    @Override
-    public FileSystemRemoteService getFileSystemService() {
-        String url = getRemoteServiceUrl("hdfs");
-        return getRemoteService(url, FileSystemRemoteService.class);
-    }
-
-    @Override
-    public HistoryServerRemoteService getHistoryServerRemoteService() {
-        String url = getRemoteServiceUrl("history");
-        return getRemoteService(url, HistoryServerRemoteService.class);
-    }
-
-    @Override
-    public ResourceManagerRemoteService getResourceManagerRemoteService() {
-        String url = getRemoteServiceUrl("resourcemanager");
-        return getRemoteService(url, ResourceManagerRemoteService.class);
-    }
-
-    @Override
     public SystemMetricsRemoteService getSystemMetricsRemoteService() {
         String url = getRemoteServiceUrl("system");
         return getRemoteService(url, SystemMetricsRemoteService.class);
-    }
-
-    @Override
-    public NamenodeRemoteService getNamenodeRemoteService() {
-        String url = getRemoteServiceUrl("namenode");
-        return getRemoteService(url, NamenodeRemoteService.class);
-    }
-
-    @Override
-    public FileSystemAuditRemoteService getFileSystemAuditRemoteService() {
-        String url = getRemoteServiceUrl("audit");
-        return getRemoteService(url, FileSystemAuditRemoteService.class);
-    }
-
-    @Override
-    public HiveMetastoreService getHiveMetastoreServcice() {
-        String url = getRemoteServiceUrl("hivemetastore");
-        return getRemoteService(url, HiveMetastoreService.class);
     }
 
     @Override
@@ -124,12 +72,6 @@ public class RemoteEngineServiceImpl implements EngineService {
     public SystemUserService getSystemUserService() {
         String url = getRemoteServiceUrl("systemuser");
         return getRemoteService(url, SystemUserService.class);
-    }
-
-    @Override
-    public PigRemoteService getPigRemoteService() {
-        String url = getRemoteServiceUrl("pig");
-        return getRemoteService(url, PigRemoteService.class);
     }
 
     @Override
@@ -160,18 +102,6 @@ public class RemoteEngineServiceImpl implements EngineService {
     public WorkflowHistoryRemoteService getWorkflowHistoryRemoteService() {
         String url = getRemoteServiceUrl("workflowHistory");
         return getRemoteService(url, WorkflowHistoryRemoteService.class);
-    }
-
-    @Override
-    public CLDBRemoteService getCLDBRemoteService() {
-        String url = getRemoteServiceUrl("cldb");
-        return getRemoteService(url, CLDBRemoteService.class);
-    }
-
-    @Override
-    public AlarmRemoteService getAlarmRemoteService() {
-        String url = getRemoteServiceUrl("alarm");
-        return getRemoteService(url, AlarmRemoteService.class);
     }
 
     @Override

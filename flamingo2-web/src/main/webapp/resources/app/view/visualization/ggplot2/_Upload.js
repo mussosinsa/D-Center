@@ -60,11 +60,6 @@ Ext.define('Flamingo2.view.visualization.ggplot2._Upload', {
                             name: 'location',
                             inputValue: 'local',
                             checked: true
-                        },
-                        {
-                            boxLabel: message.msg('visual.hdfs'),
-                            name: 'location',
-                            inputValue: 'hdfs'
                         }
                     ]
                 },

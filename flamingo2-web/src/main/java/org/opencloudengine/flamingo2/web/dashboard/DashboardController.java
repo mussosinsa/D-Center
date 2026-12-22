@@ -19,7 +19,6 @@ package org.opencloudengine.flamingo2.web.dashboard;
 import org.apache.commons.io.FileUtils;
 import org.opencloudengine.flamingo2.core.rest.Response;
 import org.opencloudengine.flamingo2.core.security.SessionUtils;
-import org.opencloudengine.flamingo2.engine.hadoop.ResourceManagerRemoteService;
 import org.opencloudengine.flamingo2.engine.history.TaskHistory;
 import org.opencloudengine.flamingo2.engine.history.TaskHistoryRemoteService;
 import org.opencloudengine.flamingo2.engine.history.WorkflowHistoryRemoteService;
@@ -346,85 +345,15 @@ public class DashboardController extends DefaultController {
     @ResponseBody
     public Response jobKill(@RequestParam(defaultValue = "") String clusterName, @RequestParam(defaultValue = "") String identifier, @RequestParam(defaultValue = "") String type) {
         Response response = new Response();
-        EngineConfig engineConfig = getEngineConfig(clusterName);
         EngineService engineService = getEngineService(clusterName);
-
-        // FIXME type이 workflow일 경우 처리
         if ("task".equals(type)) {
-            TaskHistoryRemoteService taskHistoryRemoteService = engineService.getTaskHistoryRemoteService();
-            List<TaskHistory> taskHistory = taskHistoryRemoteService.selectByIdentifier(identifier);
-            String[] idList = engineService.getDesignerRemoteService().idList(taskHistory.get(0).getLogDirectory(), "app.");
-
-            // applicationId가 없으면 워크플로우를 하둡에 던지기 전이고 또한 java, python, r 등의 모듈이라고 볼 수 있다. 따라서 RUNNIG 중인 프로세스를 킬할 수 있다.
-            if (idList != null && idList.length > 0) {
-                for (String file : idList) {
-                    if (file.startsWith("app.")) {
-                        ResourceManagerRemoteService service = engineService.getResourceManagerRemoteService();
-                        service.killApplication(StringUtils.removePrefix(file, "app.", true), engineConfig);
-                        taskHistory.get(0).setStatus(State.FAILED.toString());
-                        taskHistoryRemoteService.updateByTaskIdAndIdentifier(taskHistory.get(0));
-                    }
-                }
-            } else if ("RUNNING".equals(taskHistory.get(0).getStatus())) {
-                engineService.getDesignerRemoteService().killProccess(taskHistory.get(0).getLogDirectory());
-                taskHistory.get(0).setStatus(State.FAILED.toString());
-                taskHistoryRemoteService.updateByTaskIdAndIdentifier(taskHistory.get(0));
-            }
-        }
-
-        response.setSuccess(true);
-        return response;
-    }
-
-    @RequestMapping(value = "yarnId", method = RequestMethod.GET)
-    @ResponseStatus(HttpStatus.OK)
-    @ResponseBody
-    public Response yarnId(@RequestParam(defaultValue = "") String clusterName, @RequestParam(defaultValue = "") String identifier, @RequestParam(defaultValue = "") String type) {
-        Response response = new Response();
-        EngineService engineService = getEngineService(clusterName);
-
-        // FIXME type이 workflow일 경우 처리
-        if ("task".equals(type)) {
-            TaskHistoryRemoteService taskHistoryRemoteService = engineService.getTaskHistoryRemoteService();
-            List<TaskHistory> taskHistory = taskHistoryRemoteService.selectByIdentifier(identifier);
-            String[] idList = engineService.getDesignerRemoteService().idList(taskHistory.get(0).getLogDirectory(), "app.");
-
-            if (idList != null && idList.length > 0) {
-                for (String file : idList) {
-                    if (file.startsWith("app.")) {
-                        Map<String, String> map = new HashMap<>();
-                        map.put("id", StringUtils.removePrefix(file, "app.", true));
-                        response.getList().add(map);
-                    }
-                }
-            }
-        }
-
-        response.setSuccess(true);
-        return response;
-    }
-
-    @RequestMapping(value = "mrId", method = RequestMethod.GET)
-    @ResponseStatus(HttpStatus.OK)
-    @ResponseBody
-    public Response mrId(@RequestParam(defaultValue = "") String clusterName, @RequestParam(defaultValue = "") String identifier, @RequestParam(defaultValue = "") String type) {
-        Response response = new Response();
-        EngineService engineService = getEngineService(clusterName);
-
-        // FIXME type이 workflow일 경우 처리
-        if ("task".equals(type)) {
-            TaskHistoryRemoteService taskHistoryRemoteService = engineService.getTaskHistoryRemoteService();
-            List<TaskHistory> taskHistory = taskHistoryRemoteService.selectByIdentifier(identifier);
-            String[] idList = engineService.getDesignerRemoteService().idList(taskHistory.get(0).getLogDirectory(), "hadoop.");
-
-            if (idList != null && idList.length > 0) {
-                for (String file : idList) {
-                    if (file.startsWith("hadoop.")) {
-                        Map<String, String> map = new HashMap<>();
-                        map.put("id", StringUtils.removePrefix(file, "hadoop.", true));
-                        response.getList().add(map);
-                    }
-                }
+            TaskHistoryRemoteService historyService = engineService.getTaskHistoryRemoteService();
+            List<TaskHistory> tasks = historyService.selectByIdentifier(identifier);
+            if (!tasks.isEmpty() && "RUNNING".equals(tasks.get(0).getStatus())) {
+                TaskHistory task = tasks.get(0);
+                engineService.getDesignerRemoteService().killProccess(task.getLogDirectory());
+                task.setStatus(State.FAILED.toString());
+                historyService.updateByTaskIdAndIdentifier(task);
             }
         }
 

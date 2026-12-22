@@ -16,7 +16,7 @@
  */
 package org.opencloudengine.flamingo2.engine.batch;
 
-import org.codehaus.jackson.map.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.opencloudengine.flamingo2.core.exception.ServiceException;
 import org.opencloudengine.flamingo2.engine.scheduler.JobScheduler;
 import org.opencloudengine.flamingo2.engine.scheduler.JobVariable;

@@ -67,6 +67,7 @@ class DashboardTest(unittest.TestCase):
                 with serve(handler_for(integrations)) as dashboard:
                     config = get_json(dashboard + "/api/config")
                     state = get_json(dashboard + "/api/status")
+                    self.assertEqual(get_json(dashboard + "/api/status/ceph"), state["ceph"])
                     with urlopen(dashboard + "/", timeout=10) as page:
                         self.assertIn(b"OpenMetadata", page.read())
                     with self.assertRaises(HTTPError) as error:

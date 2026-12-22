@@ -19,7 +19,7 @@
 
     <util:properties id="config" location="/WEB-INF/config.properties"/>
     <util:properties id="app" location="/WEB-INF/app.properties"/>
-    <util:properties id="hadoop" location="/WEB-INF/hadoop.properties"/>
+    <util:properties id="engineClusters" location="/WEB-INF/engine-clusters.properties"/>
 
     <!-- ========================= REST TEMPLATE DEFINITION ========================= -->
 

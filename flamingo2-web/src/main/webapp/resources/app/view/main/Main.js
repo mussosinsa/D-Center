@@ -39,10 +39,6 @@ Ext.define('Flamingo2.view.main.Main', {
         type: 'main'
     },
 
-    listeners: {
-        afterrender: 'onAfterrender'
-    },
-
     layout: {
         type: 'border'
     },
@@ -82,7 +78,6 @@ Ext.define('Flamingo2.view.main.Main', {
             '<a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false" title="' + message.msg('common.help') + '"><i style="margin-right: 5px;" class="fa fa-question-circle fa-lg"></i></a>',
             '<ul class="dropdown-menu" role="menu">',
             '<li><a id="help" href="#"><i class="fa fa-book"></i>&nbsp;&nbsp;' + config['application.title'] + ' ' + message.msg('common.help') + '</a></li>',
-            '<li><a id="hadoop" href="https://developer.yahoo.com/hadoop/tutorial/" target="_blank"><i class="fa fa-bookmark"></i>&nbsp;&nbsp;Yahoo! Hadoop Tutorial</a></li>',
             '<li><a id="hive" href="https://cwiki.apache.org/confluence/display/Hive/Home" target="_blank"><i class="fa fa-bookmark"></i>&nbsp;&nbsp;Apache Hive</a></li>',
             '<li><a id="hivegetting" href="https://cwiki.apache.org/confluence/display/Hive/GettingStarted" target="_blank"><i class="fa fa-bookmark"></i>&nbsp;&nbsp;Apache Hive - Getting Started</a></li>',
             '<li><a id="pig" href="http://pig.apache.org/docs/r0.15.0" target="_blank"><i class="fa fa-bookmark"></i>&nbsp;&nbsp;Apache Pig</a></li>',

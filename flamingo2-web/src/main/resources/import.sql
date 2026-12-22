@@ -94,60 +94,9 @@ INSERT INTO flamingo2.FL_USER_AUTH (USER_ID, AUTH_ID) VALUES(1, 2);
 INSERT INTO flamingo2.FL_USER_AUTH (USER_ID, AUTH_ID) VALUES(2, 2);
 INSERT INTO flamingo2.FL_USER_AUTH (USER_ID, AUTH_ID) VALUES(3, 2);
 
-CREATE TABLE IF NOT EXISTS flamingo2.FL_HDFS_PATH_AUTH (
-  ID                    BIGINT        NOT NULL  AUTO_INCREMENT,
-  HDFS_PATH_PATTERN     VARCHAR(255)  NOT NULL  COMMENT 'HDFS Path Pattern',
-  CREATE_DIR   			BOOLEAN       NOT NULL  DEFAULT FALSE COMMENT 'Create Directory',
-  COPY_DIR     			BOOLEAN       NOT NULL  DEFAULT FALSE COMMENT 'Copy Directory',
-  MOVE_DIR     			BOOLEAN       NOT NULL  DEFAULT FALSE COMMENT 'Move Directory',
-  RENAME_DIR  			BOOLEAN       NOT NULL  DEFAULT FALSE COMMENT 'Rename Directory',
-  DELETE_DIR    		BOOLEAN       NOT NULL  DEFAULT FALSE COMMENT 'Delete Directory',
-  MERGE_DIR    		    BOOLEAN       NOT NULL  DEFAULT FALSE COMMENT 'Merge All Files In Directory',
-  PERMISSION_DIR    	BOOLEAN       NOT NULL  DEFAULT FALSE COMMENT 'Set Permission To Directories And Files',
-  CREATE_DB_DIR     	BOOLEAN       NOT NULL  DEFAULT FALSE COMMENT 'Create Hive Database',
-  CREATE_TABLE_DIR  	BOOLEAN       NOT NULL  DEFAULT FALSE COMMENT 'Create Hive Table',
-  COPY_FILE     		BOOLEAN       NOT NULL  DEFAULT FALSE COMMENT 'Copy File',
-  MOVE_FILE     		BOOLEAN       NOT NULL  DEFAULT FALSE COMMENT 'Move File',
-  RENAME_FILE  			BOOLEAN       NOT NULL  DEFAULT FALSE COMMENT 'Rename File',
-  DELETE_FILE    		BOOLEAN       NOT NULL  DEFAULT FALSE COMMENT 'Delete File',
-  UPLOAD_FILE    		BOOLEAN       NOT NULL  DEFAULT FALSE COMMENT 'Upload File',
-  DOWNLOAD_FILE     	BOOLEAN       NOT NULL  DEFAULT FALSE COMMENT 'Download File',
-  VIEW_FILE  	        BOOLEAN		  NOT NULL  DEFAULT FALSE COMMENT 'View Contents Into A File',
-  PERMISSION_FILE  	    BOOLEAN		  NOT NULL  DEFAULT FALSE COMMENT 'Set Permission To Files',
-  REG_DT                TIMESTAMP     NOT NULL  DEFAULT CURRENT_TIMESTAMP COMMENT 'Registered Date',
-  UPD_DT                TIMESTAMP     NOT NULL  DEFAULT '0000-00-00 00:00:00' COMMENT 'Updated Date',
-  AUTH_ID				BIGINT        NOT NULL  DEFAULT 2 COMMENT 'Authority ID',
-  LEVEL                 SMALLINT	  NOT NULL  DEFAULT 5 COMMENT 'User Level',
-  FOREIGN KEY (AUTH_ID) REFERENCES FL_AUTHORITIES (ID),
-  FOREIGN KEY (LEVEL) REFERENCES FL_USER_LEVEL (LEVEL),
-  PRIMARY KEY (ID),
-  UNIQUE KEY (HDFS_PATH_PATTERN, AUTH_ID, LEVEL)
-) ENGINE =InnoDB
-  DEFAULT CHARSET = UTF8;
 
-INSERT INTO flamingo2.FL_HDFS_PATH_AUTH (
-  ID,
-  HDFS_PATH_PATTERN,
-  CREATE_DIR, COPY_DIR, MOVE_DIR, RENAME_DIR, DELETE_DIR, MERGE_DIR, PERMISSION_DIR, CREATE_DB_DIR, CREATE_TABLE_DIR,
-  COPY_FILE, MOVE_FILE, RENAME_FILE, DELETE_FILE, UPLOAD_FILE, DOWNLOAD_FILE, VIEW_FILE, PERMISSION_FILE,
-  UPD_DT, AUTH_ID, LEVEL)
-VALUES (1, '/**', 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, CURRENT_TIMESTAMP, 1, 1);
 
-INSERT INTO flamingo2.FL_HDFS_PATH_AUTH (
-  ID,
-  HDFS_PATH_PATTERN,
-  CREATE_DIR, COPY_DIR, MOVE_DIR, RENAME_DIR, DELETE_DIR, MERGE_DIR, PERMISSION_DIR, CREATE_DB_DIR, CREATE_TABLE_DIR,
-  COPY_FILE, MOVE_FILE, RENAME_FILE, DELETE_FILE, UPLOAD_FILE, DOWNLOAD_FILE, VIEW_FILE, PERMISSION_FILE,
-  UPD_DT, AUTH_ID, LEVEL)
-VALUES (2, '/user/cloudine/**', 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, CURRENT_TIMESTAMP, 2, 2);
 
-INSERT INTO flamingo2.FL_HDFS_PATH_AUTH (
-  ID,
-  HDFS_PATH_PATTERN,
-  CREATE_DIR, COPY_DIR, MOVE_DIR, RENAME_DIR, DELETE_DIR, MERGE_DIR, PERMISSION_DIR, CREATE_DB_DIR, CREATE_TABLE_DIR,
-  COPY_FILE, MOVE_FILE, RENAME_FILE, DELETE_FILE, UPLOAD_FILE, DOWNLOAD_FILE, VIEW_FILE, PERMISSION_FILE,
-  UPD_DT, AUTH_ID, LEVEL)
-VALUES (3, '/user/demo/**', 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, CURRENT_TIMESTAMP, 2, 2);
 
 CREATE TABLE IF NOT EXISTS flamingo2.FL_ADMIN_MENU_AUTH (
   USERLEVEL       VARCHAR(20),
@@ -262,150 +211,38 @@ CREATE TABLE IF NOT EXISTS flamingo2.FL_COMM_MENU
   DEFAULT CHARSET = UTF8;
 
 INSERT INTO flamingo2.FL_COMM_MENU VALUES
-('MN001','모니터링','monitoring','TOP',1,'Y','menu-monitoring','모니터링','Monitoring','Monitoring','Monitoring'),
-('MN001001','리소스 관리자','monitoring.resourcemanager.ResourceManager','MN001',1,'Y','','리소스 관리자','Resource Manager','Resource Manager','Resource Manager'),
-('MN001002','YARN 애플리케이션','monitoring.applications.YarnApplication','MN001',2,'Y','','YARN 애플리케이션','Yarn Application','Yarn Application','Yarn Application'),
-('MN001003','MapReduce','monitoring.historyserver.HistoryServer','MN001',3,'Y','','MapReduce','MapReduce','MapReduce','MapReduce'),
-('MN001004','클러스터 노드','monitoring.clusternode.ClusterNode','MN001',5,'Y','','클러스터 노드','Clusternode','Clusternode','Clusternode'),
-('MN001005','네임노드','monitoring.namenode.Namenode','MN001',6,'Y','','네임노드','Namenode','Namenode','Namenode'),
-('MN001006','데이터노드','monitoring.datanode.Datanode','MN001',7,'Y','','데이터노드','Datanode','Datanode','Datanode'),
+('MN002','대시보드','dashboard.DataCenterDashboard','TOP',2,'Y','fa-tachometer','대시보드','Dashboard','Dashboard','Dashboard'),
 ('MN003','워크플로우','designer','TOP',3,'Y','menu-workflow','워크플로우','Workflow','Workflow','Workflow'),
 ('MN003001','워크플로우 디자이너','designer.Designer','MN003',3,'Y','fa-picture-o','워크플로우 디자이너','Workflow Designer','Workflow Designer','Workflow Designer'),
 ('MN003002','워크플로우 모니터링','dashboard.Dashboard','MN003',3,'Y','fa-pie-chart','워크플로우 모니터링','Workflow Monitoring','Workflow Monitoring','Workflow Monitoring'),
 ('MN004','배치 작업 관리','batch.Job','TOP',4,'Y','menu-batch','배치 작업 관리','Batch Job Management','Batch Job Management','Batch Job Management'),
-('MN005','파일 시스템 관리','fs','TOP',5,'Y','menu-filesystem','파일 시스템 관리','File System Management','File System Management','File System Management'),
-('MN005001','HDFS 브라우저','fs.hdfs.Browser','MN005',1,'Y','','HDFS 브라우저','HDFS Browser','HDFS Browser','HDFS Browser'),
-('MN005002','HDFS Audit 로그','fs.audit.Audit','MN005',2,'Y','','HDFS Audit 로그','HDFS Audit Log','HDFS Audit Log','HDFS Audit Log'),
-('MN006','Apache Hive','hive.Hive','TOP',6,'Y','menu-hive','Apache Hive','Apache Hive','Apache Hive','Apache Hive'),
-('MN007','Apache Pig','pig.Pig','TOP',7,'Y','menu-pig','Apache Pig','Apache Pig','Apache Pig','Apache Pig'),
 ('MN008','RStudio','r.RStudio','TOP',8,'Y','menu-rstudio','RStudio','RStudio','RStudio','RStudio'),
 ('MN009','시각화','visualization.ggplot2.Ggplot2','TOP',9,'Y','menu-visual','시각화','Visualization','Visualization','Visualization'),
 ('MN010','Pivotal HAWQ','hawq.Hawq','TOP',10,'Y','menu-hawq','Pivotal HAWQ','Pivotal HAWQ','Pivotal HAWQ','Pivotal HAWQ'),
-('MN011','아카이브','system','TOP',11,'Y','menu-archive','아카이브','Archive','Archive','Archive'),
-('MN011001','YARN 애플리케이션','archive.yarn.YarnApplication','MN011',1,'Y','','YARN 애플리케이션','YARN Application','YARN Application','YARN Application'),
-('MN011002','MapReduce','archive.mapreduce.HistoryServer','MN011',2,'Y','','MapReduce','MapReduce','MapReduce','MapReduce'),
 ('MN012','터미널','terminal.Terminals','TOP',12,'Y','menu-terminal','터미널','Terminal','Terminal','Terminal'),
 ('MN099','시스템 관리','system','TOP',99,'Y','menu-system','시스템 관리','System Management','System Management','System Management'),
 ('MN099001','다국어 관리','system.language.Language','MN099',1,'Y','','다국어 관리','Language Management','Language Management','Language Management'),
 ('MN099002','메뉴 관리','system.menu.Menu','MN099',1,'Y','','메뉴 관리','Menu Management','Menu Management','Menu Management'),
 ('MN099003','사용자 관리','system.user.User','MN099',1,'Y','','사용자 관리','User Management','User Management','User Management'),
-('MN099004','HDFS 브라우저 권한 관리','system.authority.HdfsBrowserAuthority','MN099',1,'Y','','HDFS 브라우저 권한 관리','HDFS Browser Authority','HDFS Browser Authority','HDFS Browser Authority'),
 ('MN099005','HAWQ 권한 관리','system.hawq.HawqAuth','MN099',1,'Y','','HAWQ 권한 관리','HAWQ Authority','HAWQ Authority','HAWQ Authority'),
 ('MN099006','라이센스','system.license.License','MN099',1,'Y','','라이센스','License','License','License');
 
-CREATE TABLE flamingo2.FL_FS_AUDIT (
-  ID              INT(11)      NOT NULL AUTO_INCREMENT COMMENT 'Sequence',
-  CLUSTER_ID      VARCHAR(250) DEFAULT NULL COMMENT 'Hadoop Cluster Identifier',
-  CLUSTER_NAME    VARCHAR(250) DEFAULT NULL COMMENT 'Hadoop Cluster Name',
-  FROM_PATH       TEXT         DEFAULT NULL COMMENT 'From Path',
-  TO_PATH         TEXT         DEFAULT NULL COMMENT 'To Path',
-  LENGTH          LONG         DEFAULT NULL COMMENT 'Total File Size',
-  FS_TYPE         VARCHAR(50)  NOT NULL COMMENT 'File System Type (HDFS, LOCAL)',
-  AUDIT_TYPE      VARCHAR(50)  NOT NULL COMMENT 'Audit Type',
-  FILE_TYPE       VARCHAR(50)  NOT NULL COMMENT 'File Type',
-  WORK_DATE       DATETIME     COMMENT 'Work Date',
-  REQ_TYPE        VARCHAR(50)  NOT NULL COMMENT 'Request Type (CLI, UI)',
-  YYYY            VARCHAR(12)  NOT NULL COMMENT 'Year',
-  MM              VARCHAR(12)  NOT NULL COMMENT 'Month',
-  DD              VARCHAR(12)  NOT NULL COMMENT 'Day',
-  USERNAME        VARCHAR(50)  NOT NULL COMMENT 'Writer',
-  PRIMARY KEY (ID)
-)
-  ENGINE = InnoDB
-  DEFAULT CHARSET = UTF8;
 
 --
--- YARN Application Monitoring
 --
 
-CREATE TABLE IF NOT EXISTS flamingo2.FL_CL_YARN (
-    ID               INT(11) NOT NULL AUTO_INCREMENT,
-    SYSTEM           VARCHAR(255) DEFAULT NULL,
-    APP_ID           VARCHAR(255) DEFAULT NULL,
-    APP_TYPE         VARCHAR(255) DEFAULT NULL,
-    PRIMARY KEY (ID),
-    UNIQUE KEY (SYSTEM, APP_ID, APP_TYPE)
-)
-  ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 --
--- YARN Application Monitoring
 --
 
-CREATE TABLE IF NOT EXISTS flamingo2.FL_CL_YARN_DUMP (
-    id                      INT(11) NOT NULL AUTO_INCREMENT,
-    system                  VARCHAR(255) DEFAULT NULL,
-    applicationId           VARCHAR(255) DEFAULT NULL,
-    applicationType         VARCHAR(255) DEFAULT NULL,
-    progress                VARCHAR(10) DEFAULT NULL,
-    queue                   VARCHAR(255) DEFAULT NULL,
-    memorySeconds           INT(11) NULL,
-    rpcPort                 INT(11) NOT NULL,
-    amHost                  VARCHAR(255) DEFAULT NULL,
-    usedResourcesMemory     INT(11) NULL,
-    startTime               DATETIME,
-    reservedResourcesVcores INT(11) NULL,
-    reservedResourcesMemory INT(11) NULL,
-    trackingUrl             LONGTEXT DEFAULT NULL,
-    yarnApplicationState    VARCHAR(255) DEFAULT NULL,
-    neededResourcesVcores   INT(11) NULL,
-    name                    LONGTEXT DEFAULT NULL,
-    numReservedContainers   INT(11) NULL,
-    usedResourcesVcores     INT(11) NULL,
-    finishTime              DATETIME,
-    numUsedContainers       INT(11) NOT NULL,
-    finalApplicationStatus  VARCHAR(255) DEFAULT NULL,
-    user                    VARCHAR(255) DEFAULT NULL,
-    neededResourcesMemory   INT(11) NULL,
-    vcoreSeconds            INT(11) NULL,
-    diagnostics             LONGTEXT DEFAULT NULL,
-    log                     LONGTEXT DEFAULT NULL,
-    reg_dt                  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id)
-)
-  ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 --
--- MapReduce Job Monitoring
 --
 
-CREATE TABLE IF NOT EXISTS flamingo2.FL_CL_MR (
-    ID               INT(11) NOT NULL AUTO_INCREMENT,
-    SYSTEM           VARCHAR(255) DEFAULT NULL,
-    JOB_ID           VARCHAR(255) DEFAULT NULL,
-    PRIMARY KEY (ID),
-    UNIQUE KEY (SYSTEM, JOB_ID)
-)
-  ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 --
--- MapReduce Job Monitoring
 --
 
-CREATE TABLE IF NOT EXISTS flamingo2.FL_CL_MR_DUMP (
-    id                    INT(11) NOT NULL AUTO_INCREMENT,
-    system                VARCHAR(255) DEFAULT NULL,
-    jobId                 VARCHAR(255) DEFAULT NULL,
-    name                  LONGTEXT DEFAULT NULL,
-    queue                 VARCHAR(255) DEFAULT NULL,
-    user                  VARCHAR(255) DEFAULT NULL,
-    state                 VARCHAR(255) DEFAULT NULL,
-    username              VARCHAR(255) DEFAULT '',
-    type                  VARCHAR(255) DEFAULT 'MAPREDUCE',
-    mapsTotal             INT(11),
-    mapsCompleted         INT(11),
-    reducesTotal          INT(11),
-    reducesCompleted      INT(11),
-    submitTime            DATETIME,
-    startTime             DATETIME,
-    finishTime            DATETIME,
-    counters              LONGTEXT DEFAULT NULL,
-    configuration         LONGTEXT DEFAULT NULL,
-    tasks                 LONGTEXT DEFAULT NULL,
-    reg_dt                TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (ID)
-)
-  ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 --
 -- Resource Manager Cluster Metrics Monitoring
@@ -437,7 +274,7 @@ CREATE TABLE IF NOT EXISTS flamingo2.FL_CL_CLUSTER_METRICS (
   ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 --
--- HDFS Monitoring
+-- Object storage metrics (existing table name retained for compatibility)
 --
 
 CREATE TABLE IF NOT EXISTS flamingo2.FL_CL_HDFS (
@@ -483,34 +320,8 @@ CREATE TABLE IF NOT EXISTS flamingo2.FL_CL_HDFS (
   ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 --
--- MapR CLDB Monitoring
 --
 
-CREATE TABLE IF NOT EXISTS flamingo2.FL_CL_CLDB (
-    id                          INT(11) NOT NULL AUTO_INCREMENT,
-    system                      VARCHAR(255) DEFAULT NULL,
-    name                        VARCHAR(255) DEFAULT NULL,
-    type                        VARCHAR(255) DEFAULT NULL,
-    fileServerCount             INT(11) DEFAULT NULL,
-    volumeCount                 INT(11) DEFAULT NULL,
-    replNumContainerCopied      INT(11) DEFAULT NULL,
-    replNumMBCopied             BIGINT DEFAULT NULL,
-    replSerializedSize          INT(11) DEFAULT NULL,
-    used                        BIGINT DEFAULT NULL,
-    free                        BIGINT DEFAULT NULL,
-    total                       BIGINT DEFAULT NULL,
-    totalFiles                  BIGINT DEFAULT NULL,
-    jvmMaxMemory                INT(11) DEFAULT NULL,
-    jvmTotalMemory              INT(11) DEFAULT NULL,
-    jvmFreeMemory               INT(11) DEFAULT NULL,
-    jvmUsedMemory               INT(11) DEFAULT NULL,
-    reg_dt                      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    yyyy                        VARCHAR(10) DEFAULT NULL,
-    mm                          VARCHAR(10) DEFAULT NULL,
-    dd                          VARCHAR(10) DEFAULT NULL,
-    PRIMARY KEY (id)
-)
-  ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 --
 -- Engine, Scheduler Monitoring

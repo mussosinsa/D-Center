@@ -31,7 +31,8 @@ public class MenuServiceImpl implements MenuService {
 
     @Override
     public List<Map<String, Object>> select(Map<String, Object> params) {
-        List<Map<String, Object>> treeList = repository.select(params);
+        List<Map<String, Object>> treeList = new ArrayList<>(repository.select(params));
+        treeList.removeIf(item -> isRemovedMenu(String.valueOf(item.get("menu_ns"))));
         List<Map<String, Object>> returnList = new ArrayList();
 
         String lvl;
@@ -53,12 +54,36 @@ public class MenuServiceImpl implements MenuService {
                         }
                     }
 
-                    treeItem.put("children", childList);
-                    returnList.add(treeItem);
+                    if (!childList.isEmpty()) {
+                        treeItem.put("children", childList);
+                        returnList.add(treeItem);
+                    }
                 }
             }
         }
+        boolean hasDashboard = returnList.stream()
+                .anyMatch(item -> "dashboard.DataCenterDashboard".equals(item.get("menu_ns")));
+        if (!hasDashboard) {
+            Map<String, Object> dashboard = new java.util.LinkedHashMap<>();
+            dashboard.put("menu_id", "integrated-dashboard");
+            dashboard.put("menu_ns", "dashboard.DataCenterDashboard");
+            dashboard.put("menu_nm", "Dashboard");
+            dashboard.put("icon_css_nm", "fa-tachometer");
+            dashboard.put("leaf", true);
+            returnList.add(0, dashboard);
+        }
         return returnList;
+    }
+
+    private boolean isRemovedMenu(String namespace) {
+        return namespace.startsWith("monitoring.")
+                || namespace.startsWith("archive.yarn.")
+                || namespace.startsWith("archive.mapreduce.")
+                || namespace.startsWith("fs.hdfs.")
+                || namespace.startsWith("fs.audit.")
+                || namespace.startsWith("hive.")
+                || namespace.startsWith("pig.")
+                || namespace.equals("system.authority.HdfsBrowserAuthority");
     }
 
     @Override

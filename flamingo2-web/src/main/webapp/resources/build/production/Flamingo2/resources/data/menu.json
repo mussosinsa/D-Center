@@ -12,42 +12,6 @@
 		"children": [
 			{
 				"prnts_menu_id": "MN001",
-				"id": "MN001001",
-				"menu_id": "MN001001",
-				"text": "리소스 관리자",
-				"menu_nm": "리소스 관리자",
-				"icon_css_nm": "fa-pie-chart",
-				"menu_ns": "monitoring.resourcemanager.ResourceManager",
-				"lvl": 1,
-				"sort": 0,
-				"leaf": true
-			},
-			{
-				"prnts_menu_id": "MN001",
-				"id": "MN001002",
-				"menu_id": "MN001002",
-				"text": "YARN 애플리케이션",
-				"menu_nm": "YARN 애플리케이션",
-				"icon_css_nm": "fa-pie-chart",
-				"menu_ns": "monitoring.resourcemanager.YarnApplication",
-				"lvl": 1,
-				"sort": 0,
-				"leaf": true
-			},
-			{
-				"prnts_menu_id": "MN001",
-				"id": "MN001003",
-				"menu_id": "MN001003",
-				"text": "MapReduce",
-				"menu_nm": "MapReduce",
-				"icon_css_nm": "fa-pie-chart",
-				"menu_ns": "monitoring.historyserver.HistoryServer",
-				"lvl": 1,
-				"sort": 0,
-				"leaf": true
-			},
-			{
-				"prnts_menu_id": "MN001",
 				"id": "MN001004",
 				"menu_id": "MN001004",
 				"text": "Queue",
@@ -63,30 +27,6 @@
 				"menu_id": "MN001005",
 				"text": "클러스터 노드",
 				"menu_nm": "클러스터 노드",
-				"icon_css_nm": "fa-pie-chart",
-				"lvl": 1,
-				"sort": 0,
-				"leaf": true
-			},
-			{
-				"prnts_menu_id": "MN001",
-				"id": "MN001006",
-				"menu_id": "MN001006",
-				"text": "네임노드",
-				"menu_nm": "네임노드",
-				"icon_css_nm": "fa-pie-chart",
-                "menu_ns": "monitoring.namenode.Namenode",
-				"lvl": 1,
-				"sort": 0,
-				"leaf": true
-			},
-			{
-				"prnts_menu_id": "MN001",
-				"id": "MN001007",
-				"menu_id": "MN001007",
-				"text": "데이터노드",
-				"menu_nm": "데이터노드",
-                "menu_ns": "monitoring.datanode.Datanode",
 				"icon_css_nm": "fa-pie-chart",
 				"lvl": 1,
 				"sort": 0,
@@ -131,55 +71,6 @@
 	},
 	{
 		"prnts_menu_id": "TOP",
-		"id": "MN005",
-		"menu_id": "MN005",
-		"text": "파일 시스템 관리",
-		"menu_nm": "파일 시스템 관리",
-		"icon_css_nm": "fa-hdd-o",
-		"lvl": 0,
-		"sort": 0,
-		"leaf": false,
-		"children": [
-			{
-				"prnts_menu_id": "MN005",
-				"id": "MN0050001",
-				"menu_id": "MN0050001",
-				"text": "HDFS 브라우저",
-				"menu_nm": "HDFS 브라우저",
-				"icon_css_nm": "fa-hdd-o",
-				"menu_ns": "fs.hdfs.HdfsViewport",
-				"lvl": 1,
-				"sort": 0,
-				"leaf": true
-			},
-			{
-				"prnts_menu_id": "MN005",
-				"id": "MN0050002",
-				"menu_id": "MN0050002",
-				"text": "HDFS Audit 로그",
-				"menu_nm": "HDFS Audit 로그",
-				"icon_css_nm": "fa-hdd-o",
-				"lvl": 1,
-				"sort": 0,
-				"menu_ns": "fs.hdfs.HdfsViewport",
-				"leaf": true
-			}
-		]
-	},
-	{
-		"prnts_menu_id": "TOP",
-		"id": "MN008",
-		"menu_id": "MN008",
-		"text": "Apache Hive",
-		"menu_nm": "Apache Hive",
-		"icon_css_nm": "fa-question",
-		"lvl": 0,
-		"sort": 0,
-		"menu_ns": "hive.editor.Editor",
-		"leaf": true
-	},
-	{
-		"prnts_menu_id": "TOP",
 		"id": "MN009",
 		"menu_id": "MN009",
 		"text": "Apache Pig",
@@ -213,19 +104,19 @@
 		"sort": 0,
 		"menu_ns": "",
 		"leaf": false,
-        "children": [
-          {
-            "prnts_menu_id": "MN0011",
-            "id": "MN0011001",
-            "menu_id": "MN0011001",
-            "text": "메뉴관리",
-            "menu_nm": "메뉴관리",
-            "icon_css_nm": "fa-list-ul",
-            "menu_ns": "system.menu.Menu",
-            "lvl": 1,
-            "sort": 0,
-            "leaf": true
-          }
-        ]
+		"children": [
+			{
+				"prnts_menu_id": "MN0011",
+				"id": "MN0011001",
+				"menu_id": "MN0011001",
+				"text": "메뉴관리",
+				"menu_nm": "메뉴관리",
+				"icon_css_nm": "fa-list-ul",
+				"menu_ns": "system.menu.Menu",
+				"lvl": 1,
+				"sort": 0,
+				"leaf": true
+			}
+		]
 	}
 ]

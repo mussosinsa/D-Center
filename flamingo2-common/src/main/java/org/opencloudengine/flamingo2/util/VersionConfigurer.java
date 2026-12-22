@@ -9,9 +9,7 @@ import javax.servlet.ServletContext;
 import javax.servlet.ServletContextEvent;
 import java.io.InputStream;
 import java.util.Enumeration;
-import java.util.Map;
 import java.util.Properties;
-import java.util.Set;
 
 /**
  * Application Version을 표시하는 Configurer.
@@ -91,25 +89,6 @@ public class VersionConfigurer implements javax.servlet.ServletContextListener {
         memPros.put("Used Memory", usedMemory + "MB");
 
         print(builder, memPros);
-
-        printHeader(builder, "Java System Properties");
-        Properties sysProps = new Properties();
-        for (final Map.Entry<Object, Object> entry : systemProperties.entrySet()) {
-            sysProps.put(entry.getKey(), entry.getValue());
-        }
-
-        print(builder, sysProps);
-
-        printHeader(builder, "System Environments");
-        Map<String, String> getenv = System.getenv();
-        Properties envProps = new Properties();
-        Set<String> strings = getenv.keySet();
-        for (String key : strings) {
-            String message = getenv.get(key);
-            envProps.put(key, message);
-        }
-
-        print(builder, envProps);
 
         WebLogbackConfigurer.initLogging(servletContextEvent.getServletContext());
 

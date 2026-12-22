@@ -24,9 +24,7 @@ import java.util.Map;
 
 public interface VisualService {
 
-    public Map loadHdfs(Map params) throws JSchException, IOException;
 
-    public Map listVariablesHdfs(Map params) throws JSchException, IOException;
 
     public Map listVariablesLocal(Map params) throws JSchException, IOException;
 

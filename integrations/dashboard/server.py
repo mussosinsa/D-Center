@@ -123,6 +123,10 @@ class Integration:
         osds = osdmap.get("osds")
         if isinstance(osds, list) and all(isinstance(osd, dict) for osd in osds):
             result["osds"] = {"up": sum(osd.get("up") in (True, 1) for osd in osds), "total": len(osds)}
+        else:
+            up, count = osdmap.get("num_up_osds"), osdmap.get("num_osds")
+            if type(up) is int and type(count) is int and 0 <= up <= count:
+                result["osds"] = {"up": up, "total": count}
         return result
 
 
@@ -135,6 +139,8 @@ def handler_for(integrations):
             elif path == "/api/status":
                 with ThreadPoolExecutor(max_workers=len(integrations)) as pool:
                     self.send_json(dict(zip(integrations, pool.map(Integration.probe, integrations.values()))))
+            elif path == "/api/status/ceph":
+                self.send_json(integrations["ceph"].probe())
             elif path in ASSETS:
                 filename, content_type = ASSETS[path]
                 self.respond((STATIC / filename).read_bytes(), content_type)

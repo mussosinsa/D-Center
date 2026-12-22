@@ -22,9 +22,10 @@ async function getJson(path) {
 
 function configureCard(card, config) {
   const launch = card.querySelector(".launch");
-  launch.hidden = !config?.url;
-  card.querySelector(".missing").hidden = Boolean(config?.url);
-  if (config?.url) launch.href = config.url;
+  const url = typeof config?.url === "string" && /^https?:\/\//i.test(config.url) ? config.url : null;
+  launch.hidden = !url;
+  card.querySelector(".missing").hidden = Boolean(url);
+  if (url) launch.href = url;
   else launch.removeAttribute("href");
 }
 
@@ -67,7 +68,7 @@ function showStatus(card, state) {
 async function update() {
   refresh.disabled = true;
   error.hidden = true;
-  const [config, status] = await Promise.allSettled([getJson("/api/config"), getJson("/api/status")]);
+  const [config, status] = await Promise.allSettled([getJson("./api/config"), getJson("./api/status")]);
   for (const card of cards) {
     const key = card.dataset.service;
     if (config.status === "fulfilled") configureCard(card, config.value[key]);

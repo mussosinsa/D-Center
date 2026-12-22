@@ -1,8 +1,11 @@
 package org.opencloudengine.flamingo2.agent.objectstorage;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import org.opencloudengine.flamingo2.integration.DashboardClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Date;
@@ -55,8 +58,48 @@ public class ObjectStorageAgentServiceImpl implements ObjectStorageAgentService 
         result.put("jvmFreeMemory", 0L);
         result.put("jvmUsedMemory", 0L);
         result.put("timestamp", new Date());
+        collectCephMetrics(endpoint, result);
 
         return result;
+    }
+
+    private void collectCephMetrics(String endpoint, Map<String, Object> result) {
+        String gateway = System.getenv("DCENTER_DASHBOARD_URL");
+        String rgwEndpoint = System.getenv("DCENTER_CEPH_RGW_ENDPOINT");
+        if (gateway == null || gateway.trim().isEmpty() || rgwEndpoint == null
+                || rgwEndpoint.trim().isEmpty()
+                || !rgwEndpoint.trim().replaceFirst("/+$", "").equals(endpoint.trim().replaceFirst("/+$", ""))) {
+            return;
+        }
+
+        result.put("cephMetricsAvailable", false);
+        try {
+            JsonNode ceph = new DashboardClient(gateway).cephStatus();
+            JsonNode capacity = ceph.path("capacity");
+            JsonNode usedNode = capacity.path("used");
+            JsonNode totalNode = capacity.path("total");
+            if (!"online".equals(ceph.path("status").asText()) || !usedNode.isIntegralNumber()
+                    || !usedNode.canConvertToLong() || !totalNode.isIntegralNumber() || !totalNode.canConvertToLong()) {
+                return;
+            }
+            long used = usedNode.asLong();
+            long total = totalNode.asLong();
+            if (total <= 0 || used < 0 || used > total) {
+                return;
+            }
+            long remaining = total - used;
+            result.put("capacityTotal", total);
+            result.put("capacityUsed", used);
+            result.put("capacityRemaining", remaining);
+            result.put("capacityUsedPercent", (int) Math.round(100.0 * used / total));
+            result.put("capacityRemainingPercent", (int) Math.round(100.0 * remaining / total));
+            result.put("total", total);
+            result.put("used", used);
+            result.put("free", remaining);
+            result.put("cephMetricsAvailable", true);
+        } catch (IOException | IllegalArgumentException ex) {
+            logger.warn("Could not read Ceph capacity from the D-Center dashboard");
+        }
     }
 
     private boolean ping(String endpoint, int timeout) {

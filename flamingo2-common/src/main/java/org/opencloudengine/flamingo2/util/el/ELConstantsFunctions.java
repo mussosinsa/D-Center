@@ -17,7 +17,6 @@
  */
 package org.opencloudengine.flamingo2.util.el;
 
-import org.apache.hadoop.util.StringUtils;
 import org.opencloudengine.flamingo2.core.exception.ServiceException;
 import org.opencloudengine.flamingo2.util.DateUtils;
 
@@ -127,7 +126,7 @@ public class ELConstantsFunctions {
      * @return 호스트명
      */
     public static String hostname() {
-        return null;//StringUtils.getHostname();
+        return null;
     }
 
     /**
@@ -137,7 +136,7 @@ public class ELConstantsFunctions {
      * @return escape 처리한 문자열
      */
     public static String escapeString(String input) {
-        return StringUtils.escapeString(input);
+        return input.replace("\\", "\\\\").replace(",", "\\,");
     }
 
     /**

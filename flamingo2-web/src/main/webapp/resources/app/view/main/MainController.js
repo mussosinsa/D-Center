@@ -31,66 +31,6 @@ Ext.define('Flamingo2.view.main.MainController', {
         }
     },
 
-    onAfterrender: function () {
-        Ext.defer(function () {
-            invokeGet('/system/license/valid', {
-                    clusterName: ENGINE.id
-                },
-                function (response) {
-                    var res = Ext.decode(response.responseText);
-                    if (res.success) {
-                        if (!res.map.isValid) {
-                            Ext.Msg.alert(message.msg('common.warn'), '하둡 노드가 라이센스 승인된 노드 수 보다 많습니다.<br>라이센스를 갱신해야 합니다.<br>라이센스 노드 수: ' + res.map.maxNode, function () {
-                                window.location.href = CONSTANTS.USER.LOGOUT;
-                            });
-                        }
-                    } else {
-                        Ext.MessageBox.show({
-                            title: message.msg('common.warn'),
-                            message: format(message.msg('common.msg.server_error'), config['system.admin.email']),
-                            buttons: Ext.MessageBox.OK,
-                            icon: Ext.MessageBox.WARNING
-                        });
-                    }
-                },
-                function (response) {
-                    Ext.MessageBox.show({
-                        title: message.msg('common.warn'),
-                        message: format(message.msg('common.msg.server_error'), config['system.admin.email']),
-                        buttons: Ext.MessageBox.OK,
-                        icon: Ext.MessageBox.WARNING
-                    });
-                }
-            );
-        }, 5000);
-    },
-
-    onNotiAfterrender: function () {
-        var me = this;
-        Ext.defer(function () {
-            invokeGet('/monitoring/alarm/getAlarm', {
-                    clusterName: ENGINE.id
-                },
-                function (response) {
-                    var res = Ext.decode(response.responseText);
-                    if (res.success) {
-                        me.makeAlarm(res.map);
-                    } else {
-
-                    }
-                },
-                function (response) {
-                    Ext.MessageBox.show({
-                        title: message.msg('common.warn'),
-                        message: format(message.msg('common.msg.server_error'), config['system.admin.email']),
-                        buttons: Ext.MessageBox.OK,
-                        icon: Ext.MessageBox.WARNING
-                    });
-                }
-            );
-        }, 500);
-    },
-
     send: function (command, param) {
         param.command = command;
         param.username = SESSION.USERNAME;
@@ -102,10 +42,7 @@ Ext.define('Flamingo2.view.main.MainController', {
 
         Ext.create('Flamingo2.view.component.Notification', {
             renderTo: 'notification-grid',
-            width: 270,
-            listeners: {
-                afterrender: 'onNotiAfterrender'
-            }
+            width: 270
         });
 
         /*if (toBoolean(config['notification.autoupadate'])) {

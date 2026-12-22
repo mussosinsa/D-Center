@@ -16,7 +16,6 @@
         <result property="level"            column="LEVEL"              jdbcType="SMALLINT"/>
         <result property="description"      column="DESCRIPTION"        jdbcType="VARCHAR"/>
         <result property="linuxUserHome"    column="LINUX_USER_HOME"    jdbcType="VARCHAR"/>
-        <result property="hdfsUserHome"     column="HDFS_USER_HOME"     jdbcType="VARCHAR"/>
         <result property="userGroup"        column="USER_GROUP"         jdbcType="VARCHAR"/>
         <result property="registerDate"     column="REG_DT"             jdbcType="TIMESTAMP"/>
         <result property="updateDate"       column="UPD_DT"             jdbcType="TIMESTAMP"/>
@@ -58,7 +57,6 @@
             usr.LEVEL,
             usr.DESCRIPTION as user_description,
             usr.LINUX_USER_HOME as linux_user_home,
-            usr.HDFS_USER_HOME as hdfs_user_home,
             usr.USER_GROUP as user_group,
             usr.REG_DT as register_date,
             usr.UPD_DT as update_date,
@@ -207,7 +205,6 @@
         UPDATE FL_USER
         SET
           LINUX_USER_HOME = #{linuxUserHome},
-          HDFS_USER_HOME = #{hdfsUserHome},
           UPD_DT = CURRENT_TIMESTAMP
         <include refid="wherePK"/>
     </update>

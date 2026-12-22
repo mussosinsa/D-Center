@@ -19,11 +19,9 @@ package org.opencloudengine.flamingo2.web.system;
 import org.apache.commons.lang.SystemUtils;
 import org.opencloudengine.flamingo2.agent.system.SystemUserService;
 import org.opencloudengine.flamingo2.core.rest.Response;
-import org.opencloudengine.flamingo2.engine.fs.FileSystemRemoteService;
 import org.opencloudengine.flamingo2.engine.remote.EngineService;
 import org.opencloudengine.flamingo2.util.EscapeUtils;
 import org.opencloudengine.flamingo2.web.configuration.DefaultController;
-import org.opencloudengine.flamingo2.web.configuration.EngineConfig;
 import org.opencloudengine.flamingo2.web.security.AESPasswordEncoder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -52,12 +50,6 @@ public class UserController extends DefaultController {
     private UserService userService;
 
     @Autowired
-    private FileSystemRemoteService fileSystemRemoteService;
-
-    @Autowired
-    private HdfsBrowserAuthService hdfsBrowserAuthService;
-
-    @Autowired
     @Qualifier("passwordEncoder")
     private AESPasswordEncoder passwordEncoder;
 
@@ -66,12 +58,6 @@ public class UserController extends DefaultController {
 
     @Value("#{config['user.home.linux.path']}")
     private String linuxUserHome;
-
-    @Value("#{config['user.home.hdfs.path']}")
-    private String hdfsUserHome;
-
-    @Value("#{config['user.home.hdfs.path']}")
-    private String hadoopUserHome;
 
     /**
      * 사용자를 승인한다. 승인이 이루어지면 서버에 설정되어 있는 System Agent를 통해서 Linux 사용자 계정을 생성한다.
@@ -84,15 +70,12 @@ public class UserController extends DefaultController {
     @Secured("ROLE_ADMIN")
     public Response acknowledge(@RequestBody Map<String, String> userMap) {
         EngineService engineService = this.getEngineService(userMap.get("clusterName"));
-        EngineConfig engineConfig = this.getEngineConfig(userMap.get("clusterName"));
         SystemUserService systemUserService = engineService.getSystemUserService();
-        fileSystemRemoteService = engineService.getFileSystemService();
 
         String name = userMap.get("name");
         String username = userMap.get("username");
         String password = userService.getUserPassword(username);
         userMap.put("linuxUserHome", linuxUserHome + SystemUtils.FILE_SEPARATOR + username);
-        userMap.put("hdfsUserHome", hdfsUserHome + SystemUtils.FILE_SEPARATOR + username);
         boolean systemAgentResult = false;
         boolean updated = false;
 
@@ -105,16 +88,8 @@ public class UserController extends DefaultController {
 
         // System Agent를 사용하지 않는 경우는 로컬 DB의 사용자 정보만 갱신한다.
         if (!systemAgentApply || systemAgentResult) {
-            if (userService.acknowledge(username, passwordEncoder.encode(password))) {
-                if (fileSystemRemoteService.createHdfsUserHome(engineConfig, hdfsUserHome, username)) {
-                    if (userService.updateUserHomeInfo(userMap)) {
-                        userMap.put("hdfsPathPattern", hadoopUserHome + SystemUtils.FILE_SEPARATOR + username + "/**");
-                        userMap.put("ackKey", "approved");
-
-                        updated = hdfsBrowserAuthService.createHdfsBrowserAuth(userMap);
-                    }
-                }
-            }
+            updated = userService.acknowledge(username, passwordEncoder.encode(password))
+                    && userService.updateUserHomeInfo(userMap);
         }
 
         Response response = new Response();
@@ -189,52 +164,15 @@ public class UserController extends DefaultController {
     @Secured("ROLE_ADMIN")
     public Response deleteUser(@RequestBody Map userMap) {
         EngineService engineService = this.getEngineService((String) userMap.get("clusterName"));
-        EngineConfig engineConfig = this.getEngineConfig((String) userMap.get("clusterName"));
         SystemUserService systemUserService = engineService.getSystemUserService();
-        fileSystemRemoteService = engineService.getFileSystemService();
 
         String username = (String) userMap.get("username");
-        String hdfsUserHome = (String) userMap.get("hdfsUserHome");
-        boolean userStatus = (boolean) userMap.get("status");
         boolean deleted = false;
         userMap.put("deleteCondition", "deleteUser");
-        userMap.put("hdfsPathPattern", hdfsUserHome + SystemUtils.FILE_SEPARATOR + "%");
 
-        /**
-         * 사용자 삭제 조건
-         * 1. 시스템 에이전트 사용
-         * 1.1 사용자 승인 완료 상태
-         * 1.2 사용자 승인 대기 상태
-         * 2. 시스템 에이전트 미사용
-         * 2.1 사용자 승인 완료 상태
-         * 2.2 사용자 승인 대기 상태
-         */
-        if (systemAgentApply) {
-            if (userStatus) {
-                if (userService.deleteUser(username)) {
-                    if (systemUserService.deleteUser(username)) {
-                        if (fileSystemRemoteService.deleteHdfsUserHome(engineConfig, hdfsUserHome)) {
-                            deleted = hdfsBrowserAuthService.deleteHdfsBrowserAuth(userMap);
-                        }
-                    }
-                }
-            } else {
-                if (userService.deleteUser(username)) {
-                    deleted = systemUserService.deleteUser(username);
-                }
-            }
-        } else {
-            if (userStatus) {
-                if (userService.deleteUser(username)) {
-                    if (fileSystemRemoteService.deleteHdfsUserHome(engineConfig, hdfsUserHome)) {
-                        deleted = hdfsBrowserAuthService.deleteHdfsBrowserAuth(userMap);
-                    }
-                }
-            } else {
-                if (userService.deleteUser(username)) {
-                    deleted = systemUserService.deleteUser(username);
-                }
-            }
+        deleted = userService.deleteUser(username);
+        if (deleted && systemAgentApply) {
+            deleted = systemUserService.deleteUser(username);
         }
 
         Response response = new Response();

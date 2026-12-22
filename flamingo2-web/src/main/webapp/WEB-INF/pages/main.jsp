@@ -129,11 +129,7 @@
 
         var ENGINE = {};
         var WEBSOCKET;
-        var MAHOUT = {};
-        MAHOUT.JAR = '<%=ConfigurationHelper.getHelper().get("mahout.mapreduce.jar.path")%>';
 
-        var ANKUS = {};
-        ANKUS.JAR = '<%=ConfigurationHelper.getHelper().get("flamingo.mapreduce.jar.path")%>';
     </script>
 
 </head>

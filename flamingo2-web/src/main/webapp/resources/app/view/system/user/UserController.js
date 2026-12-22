@@ -163,7 +163,6 @@ Ext.define('Flamingo2.view.system.user.UserController', {
                         clusterName: ENGINE.id,
                         username: selectedUser.get('username'),
                         status: selectedUser.get('enabled'),
-                        hdfsUserHome: selectedUser.get('hdfs_user_home'),
                         authId: selectedUser.get('auth_id'),
                         level: selectedUser.get('level')
                     };

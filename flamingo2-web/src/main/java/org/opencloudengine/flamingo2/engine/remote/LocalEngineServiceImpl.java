@@ -19,19 +19,9 @@ package org.opencloudengine.flamingo2.engine.remote;
 import org.opencloudengine.flamingo2.agent.system.SystemUserService;
 import org.opencloudengine.flamingo2.engine.batch.BatchService;
 import org.opencloudengine.flamingo2.engine.designer.DesignerService;
-import org.opencloudengine.flamingo2.engine.fs.FileSystemRemoteService;
-import org.opencloudengine.flamingo2.engine.fs.audit.FileSystemAuditRemoteService;
-import org.opencloudengine.flamingo2.engine.hadoop.HistoryServerRemoteService;
-import org.opencloudengine.flamingo2.engine.hadoop.NamenodeRemoteService;
-import org.opencloudengine.flamingo2.engine.hadoop.ResourceManagerRemoteService;
 import org.opencloudengine.flamingo2.engine.hawq.HawqService;
 import org.opencloudengine.flamingo2.engine.history.TaskHistoryRemoteService;
 import org.opencloudengine.flamingo2.engine.history.WorkflowHistoryRemoteService;
-import org.opencloudengine.flamingo2.engine.hive.HiveMetastoreService;
-import org.opencloudengine.flamingo2.engine.hive.HiveQueryRemoteService;
-import org.opencloudengine.flamingo2.engine.monitoring.AlarmRemoteService;
-import org.opencloudengine.flamingo2.engine.monitoring.CLDBRemoteService;
-import org.opencloudengine.flamingo2.engine.pig.PigRemoteService;
 import org.opencloudengine.flamingo2.engine.scheduler.SchedulerRemoteService;
 import org.opencloudengine.flamingo2.engine.tree.TreeService;
 import org.opencloudengine.flamingo2.engine.visual.VisualService;
@@ -40,7 +30,7 @@ import org.springframework.context.ApplicationContext;
 
 /**
  * Call By Reference로 동일 JVM 상에서 Engine에서 제공하는 서비스를 제공하는 Engine Service 구현체.
- * 이 설정은 <tt>/WEB-INF/hadoop.properties</tt> 파일의 <tt>remote.engine.enabled</tt> 설정값이 <tt>false</tt>인 경우 동작한다.
+ * 이 설정은 <tt>/WEB-INF/engine-clusters.properties</tt> 파일의 <tt>remote.engine.enabled</tt> 설정값이 <tt>false</tt>인 경우 동작한다.
  *
  * @author Byoung Gon, Kim
  * @since 2.0
@@ -48,52 +38,9 @@ import org.springframework.context.ApplicationContext;
 public class LocalEngineServiceImpl implements EngineService {
 
     @Override
-    public HiveQueryRemoteService getHiveQueryService() {
-        ApplicationContext applicationContext = ApplicationContextRegistry.getApplicationContext();
-        return applicationContext.getBean(HiveQueryRemoteService.class);
-    }
-
-    @Override
-    public FileSystemRemoteService getFileSystemService() {
-        ApplicationContext applicationContext = ApplicationContextRegistry.getApplicationContext();
-        // TODO : 구현체가 여러개인 경우 Interface로 lookup하면 안됨
-        return applicationContext.getBean(FileSystemRemoteService.class);
-    }
-
-    @Override
-    public HistoryServerRemoteService getHistoryServerRemoteService() {
-        ApplicationContext applicationContext = ApplicationContextRegistry.getApplicationContext();
-        return applicationContext.getBean(HistoryServerRemoteService.class);
-    }
-
-    @Override
-    public ResourceManagerRemoteService getResourceManagerRemoteService() {
-        ApplicationContext applicationContext = ApplicationContextRegistry.getApplicationContext();
-        return applicationContext.getBean(ResourceManagerRemoteService.class);
-    }
-
-    @Override
     public SystemMetricsRemoteService getSystemMetricsRemoteService() {
         ApplicationContext applicationContext = ApplicationContextRegistry.getApplicationContext();
         return applicationContext.getBean(SystemMetricsRemoteService.class);
-    }
-
-    @Override
-    public NamenodeRemoteService getNamenodeRemoteService() {
-        ApplicationContext applicationContext = ApplicationContextRegistry.getApplicationContext();
-        return applicationContext.getBean(NamenodeRemoteService.class);
-    }
-
-    @Override
-    public FileSystemAuditRemoteService getFileSystemAuditRemoteService() {
-        ApplicationContext applicationContext = ApplicationContextRegistry.getApplicationContext();
-        return applicationContext.getBean(FileSystemAuditRemoteService.class);
-    }
-
-    @Override
-    public HiveMetastoreService getHiveMetastoreServcice() {
-        ApplicationContext applicationContext = ApplicationContextRegistry.getApplicationContext();
-        return applicationContext.getBean(HiveMetastoreService.class);
     }
 
     @Override
@@ -112,12 +59,6 @@ public class LocalEngineServiceImpl implements EngineService {
     public SystemUserService getSystemUserService() {
         ApplicationContext applicationContext = ApplicationContextRegistry.getApplicationContext();
         return applicationContext.getBean(SystemUserService.class);
-    }
-
-    @Override
-    public PigRemoteService getPigRemoteService() {
-        ApplicationContext applicationContext = ApplicationContextRegistry.getApplicationContext();
-        return applicationContext.getBean(PigRemoteService.class);
     }
 
     @Override
@@ -148,18 +89,6 @@ public class LocalEngineServiceImpl implements EngineService {
     public WorkflowHistoryRemoteService getWorkflowHistoryRemoteService() {
         ApplicationContext applicationContext = ApplicationContextRegistry.getApplicationContext();
         return applicationContext.getBean(WorkflowHistoryRemoteService.class);
-    }
-
-    @Override
-    public CLDBRemoteService getCLDBRemoteService() {
-        ApplicationContext applicationContext = ApplicationContextRegistry.getApplicationContext();
-        return applicationContext.getBean(CLDBRemoteService.class);
-    }
-
-    @Override
-    public AlarmRemoteService getAlarmRemoteService() {
-        ApplicationContext applicationContext = ApplicationContextRegistry.getApplicationContext();
-        return applicationContext.getBean(AlarmRemoteService.class);
     }
 
     @Override

@@ -20,7 +20,6 @@ Ext.define('Flamingo2.view.visualization.ggplot2.Ggplot2Controller', {
 
     requires: [
         'Flamingo2.view.visualization.ggplot2._Upload',
-        'Flamingo2.view.fs.hdfs.simple.SimpleHdfsFileBrowser'
     ],
 
     listen: {

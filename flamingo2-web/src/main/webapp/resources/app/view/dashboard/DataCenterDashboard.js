@@ -14,6 +14,15 @@ Ext.define('Flamingo2.view.dashboard.DataCenterDashboard', {
             html: '대시보드'
         },
         {
+            xtype: 'component',
+            autoEl: {
+                tag: 'iframe',
+                src: 'operations/dashboard/',
+                title: 'Ceph, OpenMetadata 및 Superset 통합 운영',
+                style: 'display:block;width:100%;height:620px;border:0;margin-bottom:12px'
+            }
+        },
+        {
             xtype: 'container',
             cls: 'dc-kpi-wrap',
             layout: {

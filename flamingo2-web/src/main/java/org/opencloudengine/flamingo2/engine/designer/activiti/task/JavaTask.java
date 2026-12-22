@@ -19,11 +19,7 @@ package org.opencloudengine.flamingo2.engine.designer.activiti.task;
 import com.google.common.base.Joiner;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.StringUtils;
-import org.opencloudengine.flamingo2.engine.fs.FileSystemUtils;
-import org.opencloudengine.flamingo2.engine.hadoop.NamenodeRemoteService;
-import org.opencloudengine.flamingo2.engine.hadoop.ResourceManagerRemoteService;
 import org.opencloudengine.flamingo2.engine.remote.EngineService;
-import org.opencloudengine.flamingo2.util.ConfigurationUtils;
 import org.opencloudengine.flamingo2.util.cli.FileWriter;
 import org.opencloudengine.flamingo2.util.cli.ManagedProcess;
 import org.opencloudengine.flamingo2.web.configuration.EngineConfig;
@@ -54,18 +50,11 @@ public class JavaTask extends InterceptorAbstractTask {
      */
     private Logger logger = LoggerFactory.getLogger(JavaTask.class);
 
-    /**
-     * Default HDFS File System URL
-     */
-    private String fsDefaultFS;
-
     @Override
     public void runTask(ProcessInstance instance) throws Exception {
-        fsDefaultFS = String.format("hdfs://%s:%s", getHelper().get(clusterName + ".nn.address"), getHelper().get(clusterName + ".nn.port"));
 
         FileUtils.forceMkdir(new File(working));
 
-        buildCoreSiteXml(working);
 
         saveScriptFile(buildCommand(working), working);
 
@@ -130,104 +119,28 @@ public class JavaTask extends InterceptorAbstractTask {
      */
     private void downloadClasses(List<String> command, String working) {
         List<String> dependencies = new ArrayList<>();
-        ArtifactLoader artifactLoader = ArtifactLoaderFactory.getArtifactLoader(clusterName);
-        String artifactCachePath = variable.getProperty("working");
 
-        dependencies.add(artifactLoader.load(artifactCachePath, variable.get("jar").toString().trim()));
+        dependencies.add(localArtifact(variable.get("jar").toString().trim(), working));
 
         if (variable.get("path") != null && !StringUtils.isEmpty(variable.get("path").toString())) {
             String[] classpaths = variable.get("path").toString().trim().split(",");
             for (String classpath : classpaths) {
-                dependencies.add(artifactLoader.load(artifactCachePath, resolve(classpath)));
+                dependencies.add(localArtifact(resolve(classpath), working));
             }
         }
         dependencies.add(working);
         command.add(Joiner.on(":").join(dependencies));
     }
 
-    /**
-     * 하둡 환경설정을 <tt>core-site.xml</tt> 파일로 저장한다.
-     *
-     * @param working 파일을 저장할 기준경로
-     * @return 저장한 파일의 절대 경로
-     */
-    private String buildCoreSiteXml(String working) {
-        Map<String, Object> hadoopConf = new HashMap<>();
-        buildHadoopConf(hadoopConf);
-
-        String coresitePath = working + "/core-site.xml";
-        String confXml = ConfigurationUtils.mapToXML(hadoopConf);
-        FileSystemUtils.saveToFile(confXml.getBytes(), coresitePath);
-        return coresitePath;
-    }
-
-    /**
-     * Hadoop MapReduce Job 동작에 필요한 Key Value 형식의 파라미터를 구성한다.
-     * Key와 Value를 모두 지정하는 경우 기본 형식은 <tt>--KEY VALUE</tt> 이며
-     * Key를 생략하는 경우 <tt>VALUE1 VALUE2 ...</tt> 형식으로 구성한다.
-     */
-    private void buildHadoopConf(Map<String, Object> hadoopConf) {
-        EngineConfig engineConfig = this.getEngineConfig(clusterName);
-        EngineService engineService = this.getEngineService(clusterName);
-        ResourceManagerRemoteService rmrs = engineService.getResourceManagerRemoteService();
-        NamenodeRemoteService nrs = engineService.getNamenodeRemoteService();
-
-        Map<String, Object> configuration = rmrs.getConfiguration(engineConfig);
-        Set<String> rmkeys = configuration.keySet();
-        for (String key : rmkeys) {
-            try {
-                if (configuration.get(key) != null) {
-                    hadoopConf.put(key, "<![CDATA[" + configuration.get(key) + "]]>");
-                }
-            } catch (Exception ex) {
-                // NPE
-            }
+    private String localArtifact(String location, String working) {
+        java.nio.file.Path file = java.nio.file.Path.of(location);
+        if (!file.isAbsolute()) {
+            file = java.nio.file.Path.of(working).resolve(file);
         }
-
-        // MapR이 아닌 경우
-        if (!"true".equals(getHelper().get("mapr.enabled"))) {
-            try {
-                Map conf = nrs.getConfiguration(engineConfig);
-                Set nnkeys = conf.keySet();
-                for (Object key : nnkeys) {
-                    try {
-                        if (configuration.get(key) != null) {
-                            hadoopConf.put((String) key, "<![CDATA[" + configuration.get(key) + "]]>");
-                        }
-                    } catch (Exception ex) {
-                        // NPE
-                    }
-                }
-            } catch (IOException e) {
-                hadoopConf.put("fs.defaultFS", "hdfs://" + getHelper().get(clusterName + ".nn.address") + ":" + getHelper().get(clusterName + ".nn.port"));
-            }
-        } else {
-            hadoopConf.put("fs.defaultFS", getHelper().get(clusterName + ".mapr.fs"));
+        if (!java.nio.file.Files.isRegularFile(file)) {
+            throw new IllegalArgumentException("Java artifact is unavailable as a local file: " + location);
         }
-
-        hadoopConf.put("mapreduce.framework.name", "yarn");
-        hadoopConf.put("mapreduce.job.name", this.getTaskHistory().getName());
-        hadoopConf.put("mapred.job.name", this.getTaskHistory().getName());
-
-        hadoopConf.put("flamingo.action.id", "" + this.getTaskHistory().getTaskId());
-        hadoopConf.put("flamingo.action.name", this.getTaskHistory().getName());
-        hadoopConf.put("flamingo.job.id", "" + this.getTaskHistory().getIdentifier());
-        hadoopConf.put("flamingo.job.stringId", this.getWorkflowHistory().getJobStringId());
-        hadoopConf.put("flamingo.job.name", this.getWorkflowHistory().getJobName());
-        hadoopConf.put("flamingo.workflow.id", this.getWorkflowHistory().getWorkflowId());
-        hadoopConf.put("flamingo.workflow.instance.id", this.getTaskHistory().getProcessId());
-        hadoopConf.put("flamingo.username", this.getTaskHistory().getUsername());
-        hadoopConf.put("flamingo.workflow.name", this.getWorkflowHistory().getWorkflowName());
-        hadoopConf.put("flamingo.log.path", this.getTaskHistory().getLogDirectory());
-
-        if (variable.get("hadoopKeys") != null && variable.get("hadoopValues") != null && !StringUtils.isEmpty(variable.get("hadoopKeys").toString()) && !StringUtils.isEmpty(variable.get("hadoopValues").toString())) {
-            String[] hadoopKeys = (variable.get("hadoopKeys").toString()).split(",");
-            String[] hadoopValues = (variable.get("hadoopValues").toString()).split(",");
-
-            for (int i = 0; i < hadoopKeys.length; i++) {
-                hadoopConf.put(hadoopKeys[i], hadoopValues[i]);
-            }
-        }
+        return file.toAbsolutePath().normalize().toString();
     }
 
     /**
@@ -266,19 +179,8 @@ public class JavaTask extends InterceptorAbstractTask {
     public Map<String, String> getDefaultEnvs(String working) {
         Map<String, String> envs = new HashMap<>();
 
-        envs.put("PATH", "/bin:/usr/bin:/usr/local/bin" + ":" + getHelper().get("hadoop.home") + "/bin" + ":" + getHelper().get("hive.home") + "/bin" + ":" + getHelper().get("pig.home") + "/bin");
-        envs.put("HADOOP_CLIENT_OPTS", MessageFormatter.format("-javaagent:{}=resourcescript:mr2.bm", getHelper().get("flamingo.mr.agent.jar.path")).getMessage());
+        envs.put("PATH", "/bin:/usr/bin:/usr/local/bin");
         envs.put("JAVA_HOME", getHelper().get("java.home"));
-        envs.put("HADOOP_HDFS_HOME", getHelper().get("hadoop.hdfs.home"));
-        envs.put("HADOOP_MAPRED_HOME", getHelper().get("hadoop.mapred.home"));
-        envs.put("HADOOP_HOME", getHelper().get("hadoop.home"));
-        envs.put("HIVE_HOME", getHelper().get("hive.home"));
-        envs.put("PIG_HOME", getHelper().get("pig.home"));
-        if (!isEmpty(getHelper().get("hadoop.user.name"))) {
-            envs.put("HADOOP_USER_NAME", getHelper().get("hadoop.user.name"));
-        } else {
-            envs.put("HADOOP_USER_NAME", this.username);
-        }
 
         String[] environmentKeys = getValues("environmentKeys");
         String[] environmentValues = getValues("environmentValues");

@@ -24,3 +24,107 @@ services:
       timeout: 3s
       retries: 3
       start_period: 5s
+
+  db:
+    profiles: [flamingo]
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+      target: database
+    environment:
+      MARIADB_DATABASE: flamingo2
+      MARIADB_USER: dcenter
+      MARIADB_PASSWORD_FILE: /run/secrets/dcenter_db_password
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/dcenter_db_root_password
+    secrets: [dcenter_db_password, dcenter_db_root_password]
+    volumes:
+      - dcenter-database:/var/lib/mysql
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          healthcheck.sh --connect --innodb_initialized &&
+          MYSQL_PWD="$$(cat /run/secrets/dcenter_db_root_password)"
+          mariadb --user=root --database=flamingo2 --execute='SELECT 1 FROM QRTZ_JOB_DETAILS LIMIT 0' >/dev/null
+      interval: 5s
+      timeout: 3s
+      retries: 15
+      start_period: 15s
+
+  web:
+    profiles: [flamingo]
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+      target: flamingo
+      args:
+        MODULE: web
+    env_file: &flamingo-env
+      - path: ./deploy/flamingo.env
+        required: false
+        format: raw
+    environment:
+      DCENTER_DASHBOARD_URL: http://dashboard:8080
+    ports:
+      - "${DCENTER_BIND_ADDRESS:-127.0.0.1}:${FLAMINGO_WEB_PORT:-8090}:8080"
+    secrets: [dcenter_db_password]
+    volumes:
+      - flamingo-working:/usr/local/tomcat/working
+      - flamingo-license:/usr/local/tomcat/license
+    depends_on:
+      db:
+        condition: service_healthy
+      dashboard:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, curl, --fail, --silent, --max-time, "3", "http://127.0.0.1:8080/index"]
+      interval: 10s
+      timeout: 4s
+      retries: 6
+      start_period: 20s
+
+  collector:
+    profiles: [flamingo]
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+      target: flamingo
+      args:
+        MODULE: collector
+    env_file: *flamingo-env
+    secrets: [dcenter_db_password]
+    depends_on:
+      db:
+        condition: service_healthy
+      system-agent:
+        condition: service_started
+    restart: unless-stopped
+
+  system-agent:
+    profiles: [flamingo]
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+      target: flamingo
+      args:
+        MODULE: system-agent
+    env_file: *flamingo-env
+    environment:
+      DCENTER_DASHBOARD_URL: http://dashboard:8080
+    depends_on:
+      dashboard:
+        condition: service_healthy
+    restart: unless-stopped
+
+secrets:
+  dcenter_db_password:
+    file: ./deploy/secrets/db-password
+  dcenter_db_root_password:
+    file: ./deploy/secrets/db-root-password
+
+volumes:
+  dcenter-database:
+  flamingo-working:
+  flamingo-license:
