@@ -82,3 +82,10 @@ Flamingo is a Big Data platform based on Apache Hadoop Ecosystem. It provides a 
   * User Management
   * Permission Management
   * Apache HAWQ User Management
+
+### D-Center integrated operations
+
+The [integration dashboard](integrations/dashboard/README.md) provides a separate
+web UI for Ceph Dashboard, OpenMetadata, and Apache Superset status and navigation.
+
+Run it from the repository root with `docker compose up -d --build --wait`.

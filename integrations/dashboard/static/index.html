@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>D-Center | 통합 운영</title>
+  <link rel="stylesheet" href="/main.css">
+  <script src="/main.js" defer></script>
+</head>
+<body>
+  <header class="shell">
+    <a class="brand" href="/"><span class="mark" aria-hidden="true">D</span>D-Center</a>
+    <a class="nav" href="#services">연결 서비스</a>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <h1>통합 운영 대시보드</h1>
+        <p>스토리지, 데이터 카탈로그, 분석 서비스의 연결 상태를 확인합니다.</p>
+      </div>
+      <div class="controls">
+        <span id="updated" aria-live="polite"></span>
+        <button type="button" id="refresh">새로고침</button>
+      </div>
+    </section>
+    <p id="error" class="error" role="alert" hidden></p>
+    <section id="services" aria-labelledby="services-heading">
+      <h2 id="services-heading">연결 서비스</h2>
+      <div class="grid">
+        <article data-service="ceph">
+          <div class="card-top"><span class="symbol storage" aria-hidden="true">▤</span><span class="status" aria-live="polite">확인 중</span></div>
+          <h3>Ceph Dashboard</h3>
+          <p>클러스터, OSD, 풀, 블록·파일·오브젝트 스토리지 관리</p>
+          <dl class="metrics" hidden>
+            <div data-metric="health" hidden><dt>클러스터</dt><dd></dd></div>
+            <div data-metric="capacity" hidden><dt>사용량</dt><dd></dd></div>
+            <div data-metric="osds" hidden><dt>가동 OSD</dt><dd></dd></div>
+          </dl>
+          <div class="card-footer"><a class="launch" target="_blank" rel="noopener noreferrer" hidden>Ceph 열기 ↗</a><span class="missing" hidden>Ceph UI 주소 미설정</span></div>
+        </article>
+        <article data-service="metadata">
+          <div class="card-top"><span class="symbol catalog" aria-hidden="true">◇</span><span class="status" aria-live="polite">확인 중</span></div>
+          <h3>OpenMetadata</h3>
+          <p>데이터 자산 검색, 계보, 품질, 용어집, 메타데이터 수집</p>
+          <dl class="metrics" hidden><div data-metric="version" hidden><dt>서버 버전</dt><dd></dd></div></dl>
+          <div class="card-footer"><a class="launch" target="_blank" rel="noopener noreferrer" hidden>OpenMetadata 열기 ↗</a><span class="missing" hidden>OpenMetadata UI 주소 미설정</span></div>
+        </article>
+        <article data-service="analytics">
+          <div class="card-top"><span class="symbol analytics" aria-hidden="true">▥</span><span class="status" aria-live="polite">확인 중</span></div>
+          <h3>Apache Superset</h3>
+          <p>데이터셋, SQL Lab, 차트, 분석 대시보드</p>
+          <div class="card-footer"><a class="launch" target="_blank" rel="noopener noreferrer" hidden>Superset 열기 ↗</a><span class="missing" hidden>Superset UI 주소 미설정</span></div>
+        </article>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

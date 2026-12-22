@@ -1,0 +1,26 @@
+services:
+  dashboard:
+    build:
+      context: ./integrations/dashboard
+    env_file:
+      - path: ./integrations/dashboard/dashboard.env
+        required: false
+        format: raw
+    environment:
+      DCENTER_HOST: 0.0.0.0
+      DCENTER_PORT: "8080"
+    ports:
+      - "${DCENTER_BIND_ADDRESS:-127.0.0.1}:${DCENTER_PORT:-3000}:8080"
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/api/config', timeout=2).close()"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
