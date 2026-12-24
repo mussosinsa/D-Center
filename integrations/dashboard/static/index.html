@@ -3,56 +3,86 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>D-Center | 통합 운영</title>
+  <title>D-Center | 통합 인프라 서비스 관제</title>
   <link rel="stylesheet" href="./main.css">
   <script src="./main.js" defer></script>
 </head>
 <body>
-  <header class="shell">
-    <a class="brand" href="./"><span class="mark" aria-hidden="true">D</span>D-Center</a>
-    <a class="nav" href="#services">연결 서비스</a>
+<main>
+  <header>
+    <div>
+      <a class="brand" href="./">D-Center</a>
+      <h1>통합 인프라 서비스 관제</h1>
+    </div>
+    <div class="controls">
+      <span id="updated">상태 조회 준비 중</span>
+      <button type="button" id="refresh">새로고침</button>
+    </div>
   </header>
-  <main>
-    <section class="intro">
-      <div>
-        <h1>통합 운영 대시보드</h1>
-        <p>스토리지, 데이터 카탈로그, 분석 서비스의 연결 상태를 확인합니다.</p>
+
+  <section class="verdict" id="verdict" data-tone="idle" aria-label="운영 상태 요약">
+    <div aria-live="polite">
+      <strong id="summary">상태 확인 중</strong>
+      <p id="summary-detail">세 서비스의 상태 API를 조회합니다.</p>
+    </div>
+    <dl class="totals">
+      <div><dt>정상</dt><dd id="online-count">—</dd></div>
+      <div><dt>경고·오류</dt><dd id="issue-count">—</dd></div>
+      <div><dt>확인 불가</dt><dd id="unknown-count">—</dd></div>
+    </dl>
+  </section>
+
+  <section class="panel topology" aria-labelledby="topology-heading">
+    <div class="panel-head">
+      <h2 id="topology-heading">서비스 구성도</h2>
+      <ul class="legend" aria-label="상태 범례">
+        <li data-tone="online">정상</li><li data-tone="warning">경고</li><li data-tone="error">오류</li><li data-tone="idle">확인 불가</li>
+      </ul>
+    </div>
+    <div class="stage">
+      <div class="origin">
+        <span class="group-label">관제</span>
+        <div class="gateway"><strong>D-Center</strong><span id="gateway-state">상태 조회 준비 중</span></div>
       </div>
-      <div class="controls">
-        <span id="updated" aria-live="polite"></span>
-        <button type="button" id="refresh">새로고침</button>
+      <svg class="connectors" viewBox="0 0 160 324" preserveAspectRatio="none" aria-hidden="true">
+        <path class="trunk" d="M0 162 H68"></path>
+        <path data-edge="ceph" d="M68 162 V54 H160"></path>
+        <path data-edge="metadata" d="M68 162 H160"></path>
+        <path data-edge="analytics" d="M68 162 V270 H160"></path>
+      </svg>
+      <div class="targets" role="group" aria-label="연결 서비스 선택">
+        <span class="group-label">연결 서비스</span>
+        <button class="node" type="button" data-service="ceph" data-tone="idle" aria-pressed="true">
+          <span class="icon" aria-hidden="true">▤</span><span><strong>Ceph Dashboard</strong><small>스토리지 클러스터</small></span><span class="status">확인 중</span>
+        </button>
+        <button class="node" type="button" data-service="metadata" data-tone="idle" aria-pressed="false">
+          <span class="icon" aria-hidden="true">◇</span><span><strong>OpenMetadata</strong><small>데이터 카탈로그</small></span><span class="status">확인 중</span>
+        </button>
+        <button class="node" type="button" data-service="analytics" data-tone="idle" aria-pressed="false">
+          <span class="icon" aria-hidden="true">▥</span><span><strong>Apache Superset</strong><small>분석 및 시각화</small></span><span class="status">확인 중</span>
+        </button>
       </div>
+    </div>
+  </section>
+
+  <div class="columns">
+    <section class="panel" aria-labelledby="detail-title">
+      <div class="panel-head">
+        <h2 id="detail-title">Ceph Dashboard</h2>
+        <a id="launch" target="_blank" rel="noopener noreferrer" hidden>원본 UI 열기 ↗</a>
+      </div>
+      <table>
+        <thead><tr><th scope="col">지표</th><th scope="col">현재 값</th></tr></thead>
+        <tbody id="metrics"></tbody>
+      </table>
+      <p class="detail-note" id="detail-note"></p>
     </section>
-    <p id="error" class="error" role="alert" hidden></p>
-    <section id="services" aria-labelledby="services-heading">
-      <h2 id="services-heading">연결 서비스</h2>
-      <div class="grid">
-        <article data-service="ceph">
-          <div class="card-top"><span class="symbol storage" aria-hidden="true">▤</span><span class="status" aria-live="polite">확인 중</span></div>
-          <h3>Ceph Dashboard</h3>
-          <p>클러스터, OSD, 풀, 블록·파일·오브젝트 스토리지 관리</p>
-          <dl class="metrics" hidden>
-            <div data-metric="health" hidden><dt>클러스터</dt><dd></dd></div>
-            <div data-metric="capacity" hidden><dt>사용량</dt><dd></dd></div>
-            <div data-metric="osds" hidden><dt>가동 OSD</dt><dd></dd></div>
-          </dl>
-          <div class="card-footer"><a class="launch" target="_blank" rel="noopener noreferrer" hidden>Ceph 열기 ↗</a><span class="missing" hidden>Ceph UI 주소 미설정</span></div>
-        </article>
-        <article data-service="metadata">
-          <div class="card-top"><span class="symbol catalog" aria-hidden="true">◇</span><span class="status" aria-live="polite">확인 중</span></div>
-          <h3>OpenMetadata</h3>
-          <p>데이터 자산 검색, 계보, 품질, 용어집, 메타데이터 수집</p>
-          <dl class="metrics" hidden><div data-metric="version" hidden><dt>서버 버전</dt><dd></dd></div></dl>
-          <div class="card-footer"><a class="launch" target="_blank" rel="noopener noreferrer" hidden>OpenMetadata 열기 ↗</a><span class="missing" hidden>OpenMetadata UI 주소 미설정</span></div>
-        </article>
-        <article data-service="analytics">
-          <div class="card-top"><span class="symbol analytics" aria-hidden="true">▥</span><span class="status" aria-live="polite">확인 중</span></div>
-          <h3>Apache Superset</h3>
-          <p>데이터셋, SQL Lab, 차트, 분석 대시보드</p>
-          <div class="card-footer"><a class="launch" target="_blank" rel="noopener noreferrer" hidden>Superset 열기 ↗</a><span class="missing" hidden>Superset UI 주소 미설정</span></div>
-        </article>
-      </div>
+    <section class="panel" aria-labelledby="events-heading">
+      <div class="panel-head"><h2 id="events-heading">상태 변경 이력</h2><span class="muted">현재 탭</span></div>
+      <p class="muted" id="empty-events">아직 기록된 상태 변경이 없습니다.</p>
+      <ol class="events" id="events"></ol>
     </section>
-  </main>
+  </div>
+</main>
 </body>
 </html>
