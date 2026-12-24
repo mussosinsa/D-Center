@@ -9,6 +9,8 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
+from sensing import evaluate_snapshot
+
 STATIC = Path(__file__).with_name("static")
 MAX_RESPONSE_BYTES = 512 * 1024
 TIMEOUT_SECONDS = 4
@@ -105,6 +107,8 @@ class Integration:
                 raise ValueError("Unexpected Superset health response")
             return {}
         data = json.loads(body)
+        if self.service.key == "infrastructure":
+            return evaluate_snapshot(data)
         if self.service.key == "metadata":
             version = data.get("version")
             if not isinstance(version, str) or not version or len(version) > 80:
@@ -173,6 +177,9 @@ ASSETS = {
 
 if __name__ == "__main__":
     integrations = {service.key: Integration(service) for service in SERVICES}
+    sensor = Integration(Service("infrastructure", "SENSOR", "/api/metrics"))
+    if sensor.api_url:
+        integrations["infrastructure"] = sensor
     host = os.environ.get("DCENTER_HOST", "127.0.0.1")
     port = int(os.environ.get("DCENTER_PORT", "3000"))
     with ThreadingHTTPServer((host, port), handler_for(integrations)) as server:

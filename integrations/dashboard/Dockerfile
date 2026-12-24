@@ -4,7 +4,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 WORKDIR /app
 
-COPY --chown=10001:10001 server.py .
+COPY --chown=10001:10001 server.py sensing.py ./
 COPY --chown=10001:10001 static/ static/
 
 USER 10001:10001

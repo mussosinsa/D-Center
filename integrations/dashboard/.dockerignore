@@ -1,5 +1,6 @@
 *
 !Dockerfile
 !server.py
+!sensing.py
 !static/
 !static/**

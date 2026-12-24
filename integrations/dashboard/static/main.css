@@ -79,3 +79,20 @@ tr > :last-child { text-align: right; }
   .node { grid-template-columns: auto minmax(0, 1fr); }
   .status { grid-column: 2; }
 }
+
+#sensor-summary { color: var(--tone, var(--muted)); margin: 8px 0 0; font-weight: 650; }
+#sensor-candidates { padding-inline-start: 22px; }
+#sensor-candidates:empty { display: none; }
+#sensor-candidates li { margin-block: 8px; }
+#sensor-candidates button { padding: 4px 9px; border-color: var(--red); }
+#sensor-candidates p, .sensor-detail p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
+.sensor-nodes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-block: 12px; }
+.sensor-nodes section { display: grid; align-content: start; gap: 6px; background: var(--frame); border: 1px dashed var(--line); border-radius: 7px; padding: 9px; }
+.sensor-nodes h3, .sensor-detail h3 { margin: 0; font-size: 14px; }
+.sensor-nodes button { padding: 6px; text-align: left; border-inline-start: 3px solid var(--tone); }
+.sensor-nodes button[aria-pressed="true"] { box-shadow: 0 0 0 1px var(--blue); }
+.sensor-detail { padding: 9px; border: 1px solid var(--line); border-radius: 7px; }
+.sensor-detail ul { margin: 5px 0; padding-inline-start: 20px; }
+.sensor-detail li { color: var(--tone); font-size: 13px; }
+@media (max-width: 880px) { .sensor-nodes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) { .sensor-nodes { grid-template-columns: 1fr; } }

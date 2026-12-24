@@ -17,8 +17,10 @@ const waiting = ["idle", "확인 중"];
 const pollInterval = 15000;
 const timestamp = new Intl.DateTimeFormat("ko", { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
 const states = {};
+const sensorStates = {};
 let configs = {};
 let selected = "ceph";
+let selectedSensor = "client";
 let timer;
 
 function stateLabel(state) {
@@ -82,14 +84,14 @@ function renderDetail() {
   byId("detail-note").textContent = canLaunch ? "" : "원본 UI 주소가 설정되지 않았습니다.";
 }
 
-function addEvent(key, label, now) {
+function addEvent(name, label, now) {
   const [tone, status] = label;
   const item = document.createElement("li");
   item.dataset.tone = tone;
   const time = document.createElement("time");
   time.dateTime = now.toISOString();
   time.textContent = timestamp.format(now);
-  item.append(time, `${names[key]} · ${status}`);
+  item.append(time, `${name} · ${status}`);
   const events = byId("events");
   events.prepend(item);
   if (events.children.length > 40) events.lastElementChild.remove();
@@ -107,7 +109,7 @@ function renderStatus(snapshot, now) {
     const label = stateLabel(next);
     const [tone, status] = label;
     if ((previous && stateLabel(previous)[1] !== status) || (!previous && (tone === "warning" || tone === "error"))) {
-      addEvent(key, label, now);
+      addEvent(names[key], label, now);
     }
     states[key] = next;
     node.dataset.tone = tone;
@@ -127,6 +129,109 @@ function renderStatus(snapshot, now) {
   byId("gateway-state").textContent = "상태 API 응답 확인";
 }
 
+const sensingLabels = {
+  online: ["online", "정상"],
+  unknown: ["idle", "확인 불가"],
+  warning: ["warning", "경고"],
+  critical: ["error", "장애"],
+};
+
+function renderSensors(snapshot, now) {
+  const summary = byId("sensor-summary");
+  const live = byId("sensor-live");
+  const time = byId("sensor-time");
+  live.hidden = snapshot?.status !== "online";
+  const observed = snapshot?.sampledAt && new Date(snapshot.sampledAt);
+  time.textContent = observed && !Number.isNaN(observed.getTime()) ? `센싱 시각 ${timestamp.format(observed)}` : "";
+  if (live.hidden) {
+    summary.textContent = !snapshot ? "센싱 데이터 소스 미설정" :
+      snapshot.status === "stale" ? "센싱 데이터가 오래되어 상태를 판정할 수 없습니다." :
+      `센싱 데이터 조회 실패 · ${stateLabel(snapshot)[1]}`;
+    return;
+  }
+
+  const { nodes: readings, candidates, serviceStatus } = snapshot;
+  const [tone, serviceLabel] = sensingLabels[serviceStatus];
+  summary.dataset.tone = tone;
+  summary.textContent = `외부 서비스 상태: ${serviceLabel} · ${candidates.length ? `장애 후보 ${candidates.length}곳` : "관측된 장애 후보 없음"}`;
+
+  const list = byId("sensor-candidates");
+  list.replaceChildren();
+  for (const candidate of candidates) {
+    const item = document.createElement("li");
+    const cause = document.createElement("button");
+    cause.type = "button";
+    cause.textContent = readings[candidate.node].label;
+    cause.addEventListener("click", () => selectSensor(candidate.node));
+    item.append(cause);
+    for (const path of candidate.paths) {
+      const route = document.createElement("p");
+      route.textContent = `영향이 관측된 지점까지의 의존 경로: ${path.map((key) => readings[key].label).join(" → ")}`;
+      item.append(route);
+    }
+    if (candidate.unobserved.length) {
+      const dependency = document.createElement("p");
+      dependency.textContent = `미관측 의존 지점: ${candidate.unobserved.map((key) => readings[key].label).join(", ")}`;
+      item.append(dependency);
+    }
+    list.append(item);
+  }
+
+  const groups = new Map();
+  const buttons = new Map();
+
+  function selectSensor(key) {
+    selectedSensor = key;
+    for (const [id, button] of buttons) button.setAttribute("aria-pressed", String(id === key));
+    const node = readings[key];
+    const detail = byId("sensor-detail");
+    const title = document.createElement("h3");
+    title.textContent = node.label;
+    const metrics = document.createElement("ul");
+    for (const metric of node.metrics) {
+      const row = document.createElement("li");
+      const [tone, label] = sensingLabels[metric.status];
+      row.dataset.tone = tone;
+      row.textContent = `${metric.label} · ${metric.value === null ? "—" : [metric.value, metric.unit].filter((value) => value !== "").join(" ")} · ${label}`;
+      metrics.append(row);
+    }
+    detail.replaceChildren(title, metrics);
+    if (node.needs.length) {
+      const needs = document.createElement("p");
+      needs.textContent = `의존 지점: ${node.needs.map((id) => readings[id].label).join(", ")}`;
+      detail.append(needs);
+    }
+  }
+
+  for (const [key, node] of Object.entries(readings)) {
+    if (!groups.has(node.group)) {
+      const group = document.createElement("section");
+      const title = document.createElement("h3");
+      title.textContent = node.group;
+      group.append(title);
+      groups.set(node.group, group);
+    }
+    const button = document.createElement("button");
+    button.type = "button";
+    const [tone, label] = sensingLabels[node.status];
+    const before = sensorStates[key];
+    if ((before && before !== node.status) || (!before && (tone === "warning" || tone === "error"))) {
+      addEvent(node.label, [tone, label], now);
+    }
+    sensorStates[key] = node.status;
+    button.dataset.tone = tone;
+    button.textContent = `${node.label} · ${label}`;
+    button.addEventListener("click", () => selectSensor(key));
+    buttons.set(key, button);
+    groups.get(node.group).append(button);
+  }
+  const grid = byId("sensor-nodes");
+  const focused = [...grid.querySelectorAll("button")].indexOf(document.activeElement);
+  grid.replaceChildren(...groups.values());
+  selectSensor(readings[selectedSensor] ? selectedSensor : Object.keys(readings)[0]);
+  if (focused >= 0) grid.querySelectorAll("button")[focused]?.focus();
+}
+
 async function update() {
   clearTimeout(timer);
   byId("refresh").disabled = true;
@@ -136,9 +241,11 @@ async function update() {
     const now = new Date();
     if (status.status === "fulfilled") {
       renderStatus(status.value, now);
+      renderSensors(status.value.infrastructure, now);
       byId("updated").textContent = `최근 확인 ${timestamp.format(now)} · 15초마다 갱신`;
     } else {
       renderStatus({}, now);
+      renderSensors({ status: "unreachable" }, now);
       byId("gateway-state").textContent = "상태 API 응답 없음";
       byId("summary").textContent = "대시보드 상태 조회 실패";
       byId("summary-detail").textContent = "자동 갱신 시 다시 확인합니다.";

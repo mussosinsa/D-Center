@@ -32,6 +32,19 @@
     </dl>
   </section>
 
+  <section class="panel sensing" aria-labelledby="sensor-heading">
+    <div class="panel-head">
+      <h2 id="sensor-heading">인프라 센싱 및 장애 후보</h2>
+      <span class="muted" id="sensor-time"></span>
+    </div>
+    <p id="sensor-summary" aria-live="polite">센싱 상태를 확인하고 있습니다.</p>
+    <div id="sensor-live" hidden>
+      <ol id="sensor-candidates"></ol>
+      <div id="sensor-nodes" class="sensor-nodes"></div>
+      <div id="sensor-detail" class="sensor-detail"></div>
+    </div>
+  </section>
+
   <section class="panel topology" aria-labelledby="topology-heading">
     <div class="panel-head">
       <h2 id="topology-heading">서비스 구성도</h2>
