@@ -12,15 +12,31 @@
   <header>
     <div>
       <a class="brand" href="./">D-Center</a>
-      <h1>통합 인프라 서비스 관제</h1>
+      <h1 id="page-title">통합 인프라 서비스 관제</h1>
     </div>
-    <div class="controls">
+    <nav class="controls" aria-label="D-Center">
+      <a href="./?view=analysis" id="analysis-nav">분석</a>
       <span id="updated">상태 조회 준비 중</span>
       <button type="button" id="refresh">새로고침</button>
-    </div>
+    </nav>
   </header>
 
-  <section class="verdict" id="verdict" data-tone="idle" aria-label="운영 상태 요약">
+  <section class="panel analysis-tools" id="analysis" aria-labelledby="page-title" hidden>
+    <article data-analysis="wrenai">
+      <h2>WrenAI</h2>
+      <p>자연어 질문으로 데이터 모델과 SQL 분석을 탐색합니다.</p>
+      <a target="_blank" rel="noopener noreferrer" hidden>WrenAI 열기 ↗</a>
+      <span class="muted" role="status">연결 설정을 확인하고 있습니다.</span>
+    </article>
+    <article data-analysis="mlflow">
+      <h2>MLflow</h2>
+      <p>실험 실행, 평가 지표, 모델과 트레이스를 확인합니다.</p>
+      <a target="_blank" rel="noopener noreferrer" hidden>MLflow 열기 ↗</a>
+      <span class="muted" role="status">연결 설정을 확인하고 있습니다.</span>
+    </article>
+  </section>
+
+  <section class="verdict" data-monitor id="verdict" data-tone="idle" aria-label="운영 상태 요약">
     <div aria-live="polite">
       <strong id="summary">상태 확인 중</strong>
       <p id="summary-detail">세 서비스의 상태 API를 조회합니다.</p>
@@ -32,7 +48,7 @@
     </dl>
   </section>
 
-  <section class="panel sensing" aria-labelledby="sensor-heading">
+  <section class="panel sensing" data-monitor aria-labelledby="sensor-heading">
     <div class="panel-head">
       <h2 id="sensor-heading">인프라 센싱 및 장애 후보</h2>
       <span class="muted" id="sensor-time"></span>
@@ -45,7 +61,7 @@
     </div>
   </section>
 
-  <section class="panel topology" aria-labelledby="topology-heading">
+  <section class="panel topology" data-monitor aria-labelledby="topology-heading">
     <div class="panel-head">
       <h2 id="topology-heading">서비스 구성도</h2>
       <ul class="legend" aria-label="상태 범례">
@@ -78,7 +94,7 @@
     </div>
   </section>
 
-  <div class="columns">
+  <div class="columns" data-monitor>
     <section class="panel" aria-labelledby="detail-title">
       <div class="panel-head">
         <h2 id="detail-title">Ceph Dashboard</h2>

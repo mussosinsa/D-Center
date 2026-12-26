@@ -135,11 +135,16 @@ class Integration:
 
 
 def handler_for(integrations):
+    analysis = {name: configured_url(variable) for name, variable in (
+        ("wrenai", "WRENAI_UI_URL"), ("mlflow", "MLFLOW_UI_URL"),
+    )}
+
     class DashboardHandler(BaseHTTPRequestHandler):
         def do_GET(self):
             path = urlsplit(self.path).path
             if path == "/api/config":
-                self.send_json({key: item.public_config() for key, item in integrations.items()})
+                config = {key: item.public_config() for key, item in integrations.items()}
+                self.send_json({**config, "analysis": analysis})
             elif path == "/api/status":
                 with ThreadPoolExecutor(max_workers=len(integrations)) as pool:
                     self.send_json(dict(zip(integrations, pool.map(Integration.probe, integrations.values()))))

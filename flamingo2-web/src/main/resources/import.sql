@@ -212,6 +212,7 @@ CREATE TABLE IF NOT EXISTS flamingo2.FL_COMM_MENU
 
 INSERT INTO flamingo2.FL_COMM_MENU VALUES
 ('MN002','대시보드','dashboard.DataCenterDashboard','TOP',2,'Y','fa-tachometer','대시보드','Dashboard','Dashboard','Dashboard'),
+('MN002A','분석','dashboard.AnalysisDashboard','TOP',3,'Y','fa-bar-chart','분석','Analysis','Analysis','Analysis'),
 ('MN003','워크플로우','designer','TOP',3,'Y','menu-workflow','워크플로우','Workflow','Workflow','Workflow'),
 ('MN003001','워크플로우 디자이너','designer.Designer','MN003',3,'Y','fa-picture-o','워크플로우 디자이너','Workflow Designer','Workflow Designer','Workflow Designer'),
 ('MN003002','워크플로우 모니터링','dashboard.Dashboard','MN003',3,'Y','fa-pie-chart','워크플로우 모니터링','Workflow Monitoring','Workflow Monitoring','Workflow Monitoring'),

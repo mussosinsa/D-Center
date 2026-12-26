@@ -72,6 +72,17 @@ public class MenuServiceImpl implements MenuService {
             dashboard.put("leaf", true);
             returnList.add(0, dashboard);
         }
+        boolean hasAnalysis = returnList.stream()
+                .anyMatch(item -> "dashboard.AnalysisDashboard".equals(item.get("menu_ns")));
+        if (!hasAnalysis) {
+            Map<String, Object> analysis = new java.util.LinkedHashMap<>();
+            analysis.put("menu_id", "integrated-analysis");
+            analysis.put("menu_ns", "dashboard.AnalysisDashboard");
+            analysis.put("menu_nm", "ko_KR".equals(params.get("locale")) ? "분석" : "Analysis");
+            analysis.put("icon_css_nm", "fa-bar-chart");
+            analysis.put("leaf", true);
+            returnList.add(analysis);
+        }
         return returnList;
     }
 

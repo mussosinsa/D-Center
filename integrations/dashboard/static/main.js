@@ -259,13 +259,48 @@ async function update() {
   }
 }
 
-for (const node of nodes) {
-  node.addEventListener("click", () => {
-    selected = node.dataset.service;
-    for (const item of nodes) item.setAttribute("aria-pressed", String(item === node));
-    renderDetail();
-  });
+async function renderAnalysis() {
+  document.title = "D-Center | 분석";
+  byId("page-title").textContent = "분석";
+  const nav = byId("analysis-nav");
+  nav.href = "./";
+  nav.textContent = "관제";
+  byId("updated").hidden = true;
+  byId("refresh").hidden = true;
+  for (const section of document.querySelectorAll("[data-monitor]")) section.hidden = true;
+  byId("analysis").hidden = false;
+  let analysis;
+  try {
+    analysis = (await getJson("./api/config")).analysis ?? {};
+  } catch {
+    for (const status of document.querySelectorAll("#analysis [role=status]")) {
+      status.textContent = "연결 설정을 읽지 못했습니다.";
+    }
+    return;
+  }
+  for (const tool of document.querySelectorAll("[data-analysis]")) {
+    const url = analysis[tool.dataset.analysis];
+    const available = typeof url === "string" && /^https?:\/\//i.test(url);
+    const link = tool.querySelector("a");
+    const status = tool.querySelector("[role=status]");
+    link.hidden = !available;
+    status.hidden = available;
+    if (available) link.href = url;
+    else status.textContent = "서비스 주소가 설정되지 않았습니다.";
+  }
 }
-byId("refresh").addEventListener("click", update);
-renderDetail();
-update();
+
+if (new URLSearchParams(window.location.search).get("view") === "analysis") {
+  renderAnalysis();
+} else {
+  for (const node of nodes) {
+    node.addEventListener("click", () => {
+      selected = node.dataset.service;
+      for (const item of nodes) item.setAttribute("aria-pressed", String(item === node));
+      renderDetail();
+    });
+  }
+  byId("refresh").addEventListener("click", update);
+  renderDetail();
+  update();
+}

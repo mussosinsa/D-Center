@@ -61,6 +61,7 @@ class DashboardTest(unittest.TestCase):
                 "CEPH_UI_URL": "https://ceph.example.test/cluster",
                 "OPENMETADATA_API_URL": upstream + "/metadata",
                 "SUPERSET_API_URL": upstream + "/superset",
+                "WRENAI_UI_URL": "https://bi.example.test/wren/",
                 "NO_PROXY": "127.0.0.1",
             }, clear=True):
                 integrations = {service.key: Integration(service) for service in SERVICES}
@@ -75,6 +76,8 @@ class DashboardTest(unittest.TestCase):
                     self.assertEqual(error.exception.code, 404)
 
         self.assertEqual(config["ceph"], {"url": "https://ceph.example.test/cluster", "monitoring": True})
+        self.assertEqual(config["analysis"], {"wrenai": "https://bi.example.test/wren", "mlflow": None})
+        self.assertNotIn("analysis", state)
         self.assertNotIn(upstream, json.dumps(config))
         self.assertEqual(state["ceph"], {
             "status": "online", "clusterHealth": "HEALTH_WARN",
